@@ -6,6 +6,7 @@
 <title>Pre &amp; Post Moderation — Carissa Primary School</title>
 <meta name="description" content="Capture the DH pre- and post-moderation information and download it filled in on the official Carissa Primary School letterhead."/>
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
 <style>
   :root{
     --bg:#f0f2ff;
@@ -156,6 +157,17 @@
     .status{margin-left:0;width:100%;}
     .bar-inner .btn{flex:1;}
   }
+  .rec-actions{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px;}
+  #recList{display:flex;flex-direction:column;gap:8px;}
+  .rec-empty{font-size:13.5px;color:var(--ink-faint);padding:6px 0;}
+  .rec-item{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;font:inherit;cursor:pointer;background:#fff;border:1px solid var(--brand-border);border-radius:10px;padding:10px 14px;color:var(--ink);}
+  .rec-item:hover,.rec-item.on{background:var(--brand-soft);}
+  .rec-item b{display:block;font-size:14px;}
+  .rec-item i{display:block;font-style:normal;font-size:12.5px;color:var(--ink-faint);}
+  .rec-item em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--brand-dark);white-space:nowrap;}
+  .upl{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px dashed var(--brand-border);border-radius:12px;padding:12px 14px;background:#f8fafc;font-size:13.5px;color:var(--ink-soft);}
+  .upl.drag{background:var(--brand-soft);border-color:var(--brand);}
+  .btn.small{padding:8px 14px;font-size:13px;}
 </style>
 </head>
 <body>
@@ -180,6 +192,21 @@
       <span>The pre-moderation tool (sections A–H), the post-moderation checklist (Part A) and the item analysis (Part B). Remarks and the <b>Comments</b> box are large — write full sentences.</span>
     </div>
   </div>
+
+  <section class="card" id="recordsCard">
+    <h2>Your moderation records</h2>
+    <p class="sub" id="recSub">Save each moderation form to your folder, open it later on any device, or create another.</p>
+    <div class="rec-actions">
+      <button class="btn ghost small" id="newBtn" type="button">+ Create new form</button>
+      <button class="btn ghost small" id="delRecBtn" type="button" style="display:none;">Delete this record</button>
+    </div>
+    <div id="recList"></div>
+    <div class="upl" id="upl">
+      <span><b>Already filled in a form?</b> Upload the Word file (.docx) or the PDF and I will read it and fill in the answers for you to check.</span>
+      <button class="btn ghost small" id="uplBtn" type="button">Upload filled form</button>
+      <input type="file" id="uplFile" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden/>
+    </div>
+  </section>
 
   <nav class="sections" aria-label="Form sections">
     <a href="#sec-details">1 · Details</a>
@@ -258,7 +285,8 @@
 
 <div class="bar">
   <div class="bar-inner">
-    <button class="btn primary" id="downloadBtn" type="button">Download filled form (PDF)</button>
+    <button class="btn primary" id="saveBtn" type="button">Save to folder</button>
+    <button class="btn ghost" id="downloadBtn" type="button">Download filled form (PDF)</button>
     <button class="btn ghost" id="clearBtn" type="button">Clear draft</button>
     <span class="status" id="status" role="status" aria-live="polite"></span>
   </div>
@@ -553,7 +581,14 @@
   downloadBtn.addEventListener("click", function(){
     setStatus("", "");
     downloadBtn.disabled = true;
-    var go = async function(){
+    var goClean = async function(){
+      var bytes = await buildCleanPdfBytes();
+      var cv = collectValues();
+      var nm = "carissa-moderation" + (safePart(cv.subject) ? "-" + safePart(cv.subject) : "") + (safePart(cv.grade) ? "-grade-" + safePart(cv.grade) : "") + "-" + new Date().toISOString().slice(0,10) + ".pdf";
+      downloadBlob(new Blob([bytes], { type: "application/pdf" }), nm);
+      setStatus("Filled moderation form downloaded.", "ok");
+    };
+    var goTemplate = async function(){
       if (!window.PDFLib || !window.PDFLib.PDFDocument) throw new Error("PDF support is still loading. Please try again in a moment.");
       if (!window.DecompressionStream) throw new Error("Your browser is too old to build the PDF. Please use an up-to-date Chrome, Edge, Firefox or Safari.");
       var texts = await Promise.all(TEMPLATE_PARTS.map(function(p){
@@ -586,7 +621,7 @@
       downloadBlob(new Blob([bytes], { type: "application/pdf" }), name);
       setStatus("Filled moderation form downloaded.", "ok");
     };
-    go().catch(function(err){
+    goClean().catch(function(e1){ try{ console.warn("Clean PDF failed, using template", e1); }catch(x){} return goTemplate(); }).catch(function(err){
       setStatus((err && err.message) || "Could not create the moderation PDF.", "err");
     }).finally(function(){
       downloadBtn.disabled = false;
@@ -599,6 +634,478 @@
     inputs().forEach(function(el){ el.value = ""; });
     draftChip.textContent = "Draft saves automatically";
     setStatus("Draft cleared.", "ok");
+  });
+
+  /* =====================================================================
+     Records folder (saved to the teacher's account), upload, clean PDF
+     ===================================================================== */
+  var API = "/api";
+  var currentId = null;
+  var records = [];
+  var signedIn = true;
+  var serverTimer = null;
+  function $(id){ return document.getElementById(id); }
+  function rawValues(){
+    recalc();
+    var v = {};
+    inputs().forEach(function(el){ v[el.getAttribute("data-field")] = el.value; });
+    return v;
+  }
+  function applyValues(vals){
+    inputs().forEach(function(el){
+      var k = el.getAttribute("data-field");
+      el.value = vals && vals[k] != null ? vals[k] : "";
+    });
+    recalc();
+    queueSave();
+  }
+  function hasContent(){
+    var v = rawValues();
+    return Object.keys(v).some(function(k){ return String(v[k] || "").trim() !== ""; });
+  }
+  function fmtDate(iso){
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined, { day:"2-digit", month:"short", year:"numeric" });
+  }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+  function renderRecords(){
+    var host = $("recList"), sub = $("recSub");
+    if (!signedIn){
+      sub.textContent = "Log in on the teacher dashboard to save forms to your folder. You can still fill in and download without logging in.";
+      host.innerHTML = "";
+    } else {
+      sub.textContent = "Save each moderation form to your folder, open it later on any device, or create another.";
+      if (!records.length){ host.innerHTML = '<div class="rec-empty">No saved forms yet. Fill in the form below and press “Save to folder”.</div>'; }
+      else {
+        host.innerHTML = records.map(function(r){
+          var label = (r.subject || "No subject") + (r.grade ? " · Grade " + r.grade : "");
+          var meta = (r.educator ? r.educator + " · " : "") + fmtDate(r.updated_at);
+          return '<button type="button" class="rec-item' + (r.id === currentId ? " on" : "") + '" data-rid="' + esc(r.id) + '"><span><b>' + esc(label) + '</b><i>' + esc(meta) + '</i></span><em>' + (r.id === currentId ? "Open now" : "Open &amp; edit") + '</em></button>';
+        }).join("");
+      }
+    }
+    $("delRecBtn").style.display = currentId ? "" : "none";
+  }
+  function loadRecords(){
+    return fetch(API + "/moderation/draft", { credentials:"include" }).then(function(r){
+      if (r.status === 401 || r.status === 403){ signedIn = false; return null; }
+      signedIn = true;
+      return r.ok ? r.json() : null;
+    }).catch(function(){ return null; }).then(function(j){
+      if (j && Array.isArray(j.records)) records = j.records;
+      renderRecords();
+      return records;
+    });
+  }
+  function openRecord(id){
+    var r = records.filter(function(x){ return x.id === id; })[0];
+    if (!r) return;
+    currentId = id;
+    applyValues(r.fields || {});
+    renderRecords();
+    setStatus("Opened " + ((r.subject || "form")) + ".", "ok");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function saveRecord(quiet){
+    var v = rawValues();
+    if (!signedIn){ setStatus("Log in on the teacher dashboard first to save to your folder.", "err"); return Promise.resolve(); }
+    return fetch(API + "/moderation/draft", { method:"POST", credentials:"include", headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ id: currentId || undefined, subject: v.subject, grade: v.grade, educator: v.educator, data: v }) })
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }); })
+      .then(function(x){
+        if (x.status === 401){ signedIn = false; renderRecords(); throw new Error("Please log in on the teacher dashboard to save."); }
+        if (!x.ok) throw new Error((x.j && x.j.error) || "Could not save.");
+        currentId = x.j.record.id; records = x.j.records || records; renderRecords();
+        if (!quiet) setStatus("Saved to your folder.", "ok");
+      }).catch(function(e){ setStatus((e && e.message) || "Could not save.", "err"); });
+  }
+  function queueServerSave(){
+    if (!currentId) return;
+    clearTimeout(serverTimer);
+    serverTimer = setTimeout(function(){ saveRecord(true); }, 3000);
+  }
+  document.addEventListener("input", function(ev){ if (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-field")) queueServerSave(); });
+  document.addEventListener("change", function(ev){ if (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-field")) queueServerSave(); });
+  $("saveBtn").addEventListener("click", function(){ saveRecord(false); });
+  $("newBtn").addEventListener("click", function(){
+    if (hasContent() && !window.confirm("Start a new, empty form? Press Cancel and use “Save to folder” first if you want to keep this one.")) return;
+    currentId = null; applyValues({}); renderRecords(); setStatus("New form ready.", "ok");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("delRecBtn").addEventListener("click", function(){
+    if (!currentId || !window.confirm("Delete this saved form from your folder? This cannot be undone.")) return;
+    fetch(API + "/moderation/draft", { method:"DELETE", credentials:"include", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ id: currentId }) })
+      .then(function(r){ return r.json(); }).then(function(j){
+        records = (j && j.records) || []; currentId = null; applyValues({}); renderRecords(); setStatus("Deleted.", "ok");
+      }).catch(function(){ setStatus("Could not delete.", "err"); });
+  });
+  $("recList").addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest("[data-rid]") : null;
+    if (b) openRecord(b.getAttribute("data-rid"));
+  });
+  $("clearBtn").addEventListener("click", function(){ currentId = null; renderRecords(); });
+
+  /* ---------- clean PDF (wrapping, growing boxes) ---------- */
+  async function loadPdfFont(path){
+    var res = await fetch(path, { cache: "force-cache" });
+    if (!res.ok) throw new Error("font missing");
+    var bytes = new Uint8Array(await res.arrayBuffer());
+    return { bytes: bytes, face: window.fontkit.create(bytes) };
+  }
+  function fontSupports(face, values){
+    try{
+      var ok = true;
+      Object.keys(values).forEach(function(k){
+        var t = String(values[k] || "");
+        for (var i = 0; i < t.length;){
+          var cp = t.codePointAt(i);
+          if (cp !== 9 && cp !== 10 && cp !== 13){ var g = face.glyphForCodePoint(cp); if (!g || g.id === 0) ok = false; }
+          i += cp > 65535 ? 2 : 1;
+        }
+      });
+      return ok;
+    }catch(e){ return false; }
+  }
+  async function buildCleanPdfBytes(){
+    if (!window.PDFLib || !window.PDFLib.PDFDocument) throw new Error("PDF support is still loading. Please try again in a moment.");
+    var PL = window.PDFLib, rgb = PL.rgb, values = collectValues();
+    var pdfDoc = await PL.PDFDocument.create();
+    var regular, bold;
+    try{
+      if (!window.fontkit) throw new Error("no fontkit");
+      pdfDoc.registerFontkit(window.fontkit);
+      var rf = await loadPdfFont("monitoring-tools/Arimo-Regular.ttf");
+      var bf = await loadPdfFont("monitoring-tools/Arimo-Bold.ttf");
+      if (!fontSupports(rf.face, values)) throw new Error("unsupported glyphs");
+      regular = await pdfDoc.embedFont(rf.bytes);
+      bold = await pdfDoc.embedFont(bf.bytes);
+    }catch(fe){
+      regular = await pdfDoc.embedFont(PL.StandardFonts.Helvetica);
+      bold = await pdfDoc.embedFont(PL.StandardFonts.HelveticaBold);
+    }
+    var crest = null;
+    try{ var cr = await fetch("school-crest.png", { cache: "force-cache" }); if (cr.ok) crest = await pdfDoc.embedPng(await cr.arrayBuffer()); }catch(e){}
+    var PW = 595.28, PH = 841.89, MX = 40, TOP = 34, BOTTOM = 52, CW = PW - 2 * MX;
+    var TEAL = rgb(0.055, 0.361, 0.431), BLUE = rgb(0.165, 0.545, 0.659), LIGHT = rgb(0.9, 0.96, 0.97);
+    var LINE = rgb(0.62, 0.75, 0.78), BLACK = rgb(0, 0, 0), GREY = rgb(0.45, 0.45, 0.45);
+    var page = null, y = 0;
+    function safe(font, text){
+      text = String(text == null ? "" : text).replace(/\r\n?/g, "\n").replace(/ /g, " ");
+      try{ font.encodeText(text.replace(/\n/g, " ")); return text; }catch(e){}
+      return Array.from(text).map(function(ch){ if (ch === "\n") return ch; try{ font.encodeText(ch); return ch; }catch(e2){ return "?"; } }).join("");
+    }
+    function wrap(font, text, size, maxW){
+      text = safe(font, text);
+      var out = [];
+      text.split("\n").forEach(function(par){
+        var words = par.trim().split(/\s+/).filter(Boolean), line = "";
+        if (!words.length){ out.push(""); return; }
+        words.forEach(function(w){
+          if (font.widthOfTextAtSize(w, size) > maxW){
+            if (line){ out.push(line); line = ""; }
+            var part = "";
+            Array.from(w).forEach(function(ch){ if (part && font.widthOfTextAtSize(part + ch, size) > maxW){ out.push(part); part = ch; } else part += ch; });
+            line = part; return;
+          }
+          var next = line ? line + " " + w : w;
+          if (line && font.widthOfTextAtSize(next, size) > maxW){ out.push(line); line = w; } else line = next;
+        });
+        if (line) out.push(line);
+      });
+      return out.length ? out : [""];
+    }
+    function footer(){
+      page.drawLine({ start: { x: MX, y: 38 }, end: { x: PW - MX, y: 38 }, thickness: 0.8, color: BLUE });
+      var t = safe(regular, "Carissa Primary School • Principal: Ms V. Sibande"), w = regular.widthOfTextAtSize(t, 8);
+      page.drawText(t, { x: (PW - w) / 2, y: 26, size: 8, font: regular, color: GREY });
+    }
+    function newPage(){ page = pdfDoc.addPage([PW, PH]); footer(); y = PH - TOP; }
+    function ensure(h){ if (y - h < BOTTOM) newPage(); }
+    function centred(text, size, font, color, after){
+      var t = safe(font, text), w = font.widthOfTextAtSize(t, size);
+      page.drawText(t, { x: (PW - w) / 2, y: y - size, size: size, font: font, color: color || BLACK });
+      y -= size + (after == null ? 6 : after);
+    }
+    function letterhead(){
+      if (crest){ var ch = 46, cw = crest.width * ch / crest.height; page.drawImage(crest, { x: (PW - cw) / 2, y: y - ch, width: cw, height: ch }); y -= ch + 4; }
+      centred("CARISSA PRIMARY SCHOOL", 15, bold, TEAL, 4);
+      centred("23 Hofmeyer Street, Witbank, 1035 • P.O. Box 430, Witbank, 1035", 7.5, regular, GREY, 2);
+      centred("Tel: (013) 656 1286 • E-mail: info@carissaprimary.co.za • Web: www.carissaprimary.co.za", 7.5, regular, GREY, 4);
+      page.drawLine({ start: { x: MX, y: y }, end: { x: PW - MX, y: y }, thickness: 1, color: BLUE });
+      y -= 14;
+    }
+    function fieldLine(pairs, size){
+      size = size || 10;
+      var x = MX, base = y - size;
+      pairs.forEach(function(p){
+        var lab = safe(bold, p[0] + " "), val = safe(regular, p[1] || ""), minW = p[2] || 60;
+        var lw = bold.widthOfTextAtSize(lab, size), vw = Math.max(regular.widthOfTextAtSize(val, size), minW);
+        if (x + lw + vw > PW - MX + 1 && x > MX){ y -= size + 10; base = y - size; x = MX; }
+        if (x + lw + vw > PW - MX){ vw = Math.max(40, PW - MX - x - lw); val = wrap(regular, val, size, vw)[0]; }
+        page.drawText(lab, { x: x, y: base, size: size, font: bold, color: BLACK });
+        x += lw;
+        if (val) page.drawText(val, { x: x, y: base, size: size, font: regular, color: BLACK });
+        page.drawLine({ start: { x: x, y: base - 2 }, end: { x: x + vw, y: base - 2 }, thickness: 0.6, color: BLACK });
+        x += vw + 16;
+      });
+      y -= size + 12;
+    }
+    function drawRow(x0, widths, cells, opts){
+      opts = opts || {};
+      var size = opts.size || 9, pad = 4, heights = [], wrapped = [], ci = 0;
+      cells.forEach(function(c){
+        var span = c.span || 1, w = 0;
+        for (var s = 0; s < span; s++) w += widths[ci + s];
+        var f = c.bold ? bold : regular, sz = c.size || size;
+        var lines = wrap(f, c.t, sz, w - 2 * pad);
+        wrapped.push({ lines: lines, w: w, f: f, sz: sz, c: c });
+        heights.push(lines.length * sz * 1.22 + 2 * pad);
+        ci += span;
+      });
+      var h = Math.max(opts.minH || 0, Math.max.apply(null, heights));
+      ensure(h);
+      var x = x0;
+      wrapped.forEach(function(wc){
+        var c = wc.c;
+        if (c.fill) page.drawRectangle({ x: x, y: y - h, width: wc.w, height: h, color: c.fill });
+        page.drawRectangle({ x: x, y: y - h, width: wc.w, height: h, borderColor: LINE, borderWidth: 0.7 });
+        var ty = (c.vmid ? y - (h - wc.lines.length * wc.sz * 1.22) / 2 : y - pad) - wc.sz;
+        wc.lines.forEach(function(line, i){
+          var lw = wc.f.widthOfTextAtSize(line, wc.sz), tx = x + pad;
+          if (c.align === "center") tx = x + (wc.w - lw) / 2;
+          page.drawText(line, { x: tx, y: ty - i * wc.sz * 1.22, size: wc.sz, font: wc.f, color: c.color || BLACK });
+        });
+        x += wc.w;
+      });
+      y -= h;
+    }
+    function C(t, o){ var c = Object.assign({}, o || {}); c.t = t == null ? "" : String(t); return c; }
+    function HD(t, o){ var c = Object.assign({}, o || {}); c.t = t; c.bold = true; c.fill = LIGHT; return c; }
+    var v = values;
+    function details(p){
+      fieldLine([["Educator:", v.educator, 200], ["Grade:", v.grade, 70]]);
+      fieldLine([["Subject:", v.subject, 200], ["Date:", v.date, 70]]);
+      y -= 4;
+    }
+
+    /* ---- Pre-moderation ---- */
+    newPage(); letterhead();
+    centred("PRE-MODERATION TOOL FOR TESTS, TASKS AND EXAM PAPERS", 11.5, bold, BLACK, 12);
+    details();
+    var W3 = [235, 55, CW - 290];
+    drawRow(MX, W3, [HD("Criteria"), HD("Yes/No", { align: "center" }), HD("Remarks")]);
+    PRE_SECTIONS.forEach(function(sec){
+      ensure(70);
+      y -= 6;
+      drawRow(MX, W3, [HD(sec[0].toUpperCase(), { span: 3, color: TEAL })]);
+      sec[2].forEach(function(text, i){
+        var k = "pre_" + sec[1] + (i + 1);
+        drawRow(MX, W3, [C(text), C(v[k + "_yesno"], { align: "center" }), C(v[k + "_remarks"])], { minH: 24 });
+      });
+    });
+    ensure(50); y -= 18;
+    fieldLine([["Name of moderator:", v.mod_name, 120], ["Date:", v.mod_date, 70], ["Signature:", v.mod_sig, 90]], 9.5);
+
+    /* ---- Post-moderation Part A ---- */
+    newPage(); letterhead();
+    centred("POST-MODERATION TOOL FOR TESTS, TASKS AND EXAM PAPERS", 11.5, bold, BLACK, 12);
+    details();
+    page.drawText("Part A", { x: MX, y: y - 11, size: 11, font: bold, color: TEAL });
+    y -= 20;
+    var W4 = [28, 210, 52, CW - 290];
+    drawRow(MX, W4, [HD("No"), HD("Criteria"), HD("Yes/No", { align: "center" }), HD("Remarks")]);
+    POST_CRITERIA.forEach(function(text, i){
+      var n = i + 1;
+      drawRow(MX, W4, [C(String(n)), C(text), C(v["post" + n + "_yesno"], { align: "center" }), C(v["post" + n + "_remarks"])], { minH: 24 });
+    });
+    ensure(50); y -= 22;
+    fieldLine([["DH:", v.dh_name, 210], ["DATE:", v.dh_date, 90]], 10);
+
+    /* ---- Part B ---- */
+    newPage(); letterhead();
+    centred("Part B: Item analysis (10% or a minimum of 5 scripts)", 11.5, bold, BLACK, 12);
+    var WB = [95]; for (var qi = 0; qi < 10; qi++) WB.push((CW - 95) / 10);
+    var hdr = [HD("Name of learners", { vmid: true })]; for (var q = 1; q <= 10; q++) hdr.push(HD("Q" + q, { align: "center", vmid: true }));
+    drawRow(MX, WB, hdr, { size: 8.5, minH: 20 });
+    var moRow = [C("Marks", { bold: true, fill: LIGHT })]; for (var q2 = 1; q2 <= 10; q2++) moRow.push(C(v["mo_q" + q2], { align: "center", bold: true }));
+    drawRow(MX, WB, moRow, { size: 8.5, minH: 20 });
+    for (var r = 1; r <= 5; r++){
+      var lr = [C(v["learner" + r + "_name"])]; for (var q3 = 1; q3 <= 10; q3++) lr.push(C(v["learner" + r + "_q" + q3], { align: "center" }));
+      drawRow(MX, WB, lr, { size: 8.5, minH: 22 });
+    }
+    [["tot", "Total for the question"], ["avg", "Average marks per question"], ["pct", "Percentage per question"], ["lvl", "Verdict (Level obtained on 7 point scale)"]].forEach(function(pair){
+      var cr2 = [C(pair[1], { bold: true, fill: LIGHT })]; for (var q4 = 1; q4 <= 10; q4++) cr2.push(C(v[pair[0] + "_q" + q4], { align: "center" }));
+      drawRow(MX, WB, cr2, { size: 8, minH: 22 });
+    });
+    y -= 8;
+    drawRow(MX, [95, CW - 95], [C("Comments", { bold: true, fill: LIGHT }), C(v.item_comments)], { size: 9.5, minH: 130 });
+
+    var vals = rawValues();
+    try{
+      var json = JSON.stringify(vals);
+      pdfDoc.setKeywords(["CARISSA-MOD1:" + btoa(unescape(encodeURIComponent(json)))]);
+    }catch(e){}
+    pdfDoc.setTitle("Pre & Post Moderation");
+    return await pdfDoc.save();
+  }
+
+  /* ---------- upload a filled form (.docx, our own PDF, or other PDF) ---------- */
+  function loadScript(url){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement("script"); s.src = url; s.onload = resolve; s.onerror = function(){ reject(new Error("Could not load a helper. Check your internet and try again.")); };
+      document.head.appendChild(s);
+    });
+  }
+  function norm(s){ return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+  function readDocxItems(buf){
+    return (window.JSZip ? Promise.resolve() : loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"))
+      .then(function(){ return window.JSZip.loadAsync(buf); })
+      .then(function(zip){ return zip.file("word/document.xml").async("string"); })
+      .then(function(xml){
+        var doc = new DOMParser().parseFromString(xml, "application/xml"), items = [];
+        function ptext(p){ var t = ""; var ns = p.getElementsByTagName("w:t"); for (var i = 0; i < ns.length; i++) t += ns[i].textContent; return t.replace(/\s+/g, " ").trim(); }
+        var body = doc.getElementsByTagName("w:body")[0];
+        Array.prototype.forEach.call(body.childNodes, function(n){
+          if (n.nodeName === "w:p"){ var t = ptext(n); if (t) items.push([t]); }
+          else if (n.nodeName === "w:tbl"){
+            var rows = n.getElementsByTagName("w:tr");
+            Array.prototype.forEach.call(rows, function(tr){
+              var cells = [];
+              Array.prototype.forEach.call(tr.childNodes, function(tc){
+                if (tc.nodeName !== "w:tc") return;
+                var ps = tc.getElementsByTagName("w:p"), parts = [];
+                for (var i = 0; i < ps.length; i++){ var t = ptext(ps[i]); if (t) parts.push(t); }
+                cells.push(parts.join(" "));
+              });
+              if (cells.some(function(c){ return c; })) items.push(cells);
+            });
+          }
+        });
+        return items;
+      });
+  }
+  function readPdfItems(buf){
+    return (window.pdfjsLib ? Promise.resolve() : loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"))
+      .then(function(){
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        return window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+      }).then(function(pdf){
+        var items = [], chain = Promise.resolve();
+        for (var p = 1; p <= pdf.numPages; p++){
+          (function(pn){
+            chain = chain.then(function(){ return pdf.getPage(pn); }).then(function(pg){ return pg.getTextContent(); }).then(function(tc){
+              var rowsByY = {};
+              tc.items.forEach(function(it){ var yk = Math.round(it.transform[5] / 3); (rowsByY[yk] = rowsByY[yk] || []).push(it); });
+              Object.keys(rowsByY).map(Number).sort(function(a, b){ return b - a; }).forEach(function(k){
+                var line = rowsByY[k].sort(function(a, b){ return a.transform[4] - b.transform[4]; }).map(function(i){ return i.str; }).join(" ").replace(/\s+/g, " ").trim();
+                if (line) items.push([line]);
+              });
+            });
+          })(p);
+        }
+        return chain.then(function(){ return items; });
+      });
+  }
+  function toIsoDate(s){
+    s = String(s || "").trim(); var m;
+    if ((m = s.match(/(\d{4})-(\d{2})-(\d{2})/))) return m[1] + "-" + m[2] + "-" + m[3];
+    if ((m = s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/))) return m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+    return "";
+  }
+  function parseItems(items){
+    var out = {}, count = 0;
+    function put(k, val){ val = String(val == null ? "" : val).trim(); if (val){ out[k] = val; count++; } }
+    var text = items.map(function(c){ return c.join(" | "); }).join("\n");
+    // header labels
+    var LABELS = /\b(Educator|Subject|Grade|Date|DH|Name of moderator|Signature)\s*:/ig;
+    function labelValue(label, nth){
+      var re = new RegExp("\\b" + label + "\\s*:\\s*([^|\\n]*?)\\s*(?=\\||\\n|$|\\b(?:Educator|Subject|Grade|Date|DH|Name of moderator|Signature)\\s*:)", "ig"), m, i = 0, last = "";
+      while ((m = re.exec(text))){ if (i === (nth || 0)){ last = m[1]; break; } i++; }
+      if (!last){
+        // table layout: label in one cell, value in the next
+        var flat = []; items.forEach(function(c){ c.forEach(function(x){ flat.push(x); }); });
+        var seen = 0;
+        for (var k = 0; k < flat.length; k++){
+          if (new RegExp("^" + label + "\\s*:?\\s*$", "i").test(flat[k].trim())){
+            if (seen === (nth || 0)){ var nx = flat[k + 1] || ""; if (!new RegExp("^(Educator|Subject|Grade|Date|DH|Name of moderator|Signature)\\s*:?\\s*$", "i").test(nx.trim())) return nx.trim(); return ""; }
+            seen++;
+          }
+        }
+      }
+      return last.trim();
+    }
+    put("educator", labelValue("Educator"));
+    put("subject", labelValue("Subject"));
+    put("grade", labelValue("Grade").replace(/^grade\s*/i, ""));
+    var d1 = toIsoDate(labelValue("Date")); if (d1) put("date", d1);
+    put("dh", labelValue("DH"));
+    put("mod_name", labelValue("Name of moderator"));
+    // criteria rows (yes/no + remarks)
+    function crit(critText, yk, rk){
+      var pat = critText.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&").replace(/\s+/g, "\\s+");
+      var m = new RegExp(pat, "i").exec(text);
+      if (!m) return;
+      var rest = text.slice(m.index + m[0].length).replace(/^[\s|]+/, "");
+      var line = rest.split("\n")[0];
+      var mm = line.match(/^(yes|no)\b[\s|]*(.*)$/i);
+      if (mm){ put(yk, mm[1].charAt(0).toUpperCase() + mm[1].slice(1).toLowerCase()); var rem = mm[2].replace(/\s*\|\s*/g, " ").trim(); if (rem && !/^remarks$/i.test(rem)) put(rk, rem); }
+    }
+    PRE_SECTIONS.forEach(function(sec){ sec[2].forEach(function(t, i){ crit(t, "pre_" + sec[1] + (i + 1) + "_yesno", "pre_" + sec[1] + (i + 1) + "_remarks"); }); });
+    POST_CRITERIA.forEach(function(t, i){ crit(t, "post" + (i + 1) + "_yesno", "post" + (i + 1) + "_remarks"); });
+    // item analysis rows (Word tables only)
+    var lr = 0;
+    items.forEach(function(cells){
+      if (cells.length < 11) return;
+      var nums = cells.slice(1, 11).map(function(c){ var n = parseFloat(String(c).replace(",", ".")); return isNaN(n) ? null : String(n); });
+      if (nums.every(function(n){ return n == null; })) return;
+      var first = cells[0].trim();
+      if (/^marks$/i.test(first)){ nums.forEach(function(n, i){ if (n != null) put("mo_q" + (i + 1), n); }); }
+      else if (!/^(total|average|percentage|verdict|name)/i.test(first) && lr < 5){
+        lr++; put("learner" + lr + "_name", first);
+        nums.forEach(function(n, i){ if (n != null) put("learner" + lr + "_q" + (i + 1), n); });
+      }
+    });
+    var cm = text.match(/\bComments\b\s*\|?\s*([\s\S]*?)(?:\n\s*Totals,|$)/i);
+    if (cm){ var ct = cm[1].replace(/\s*\|\s*/g, " ").trim(); if (ct && ct.length > 2) put("item_comments", ct); }
+    return { values: out, count: count };
+  }
+  function handleUpload(file){
+    if (!file) return;
+    var name = (file.name || "").toLowerCase();
+    setStatus("Reading " + file.name + "…", "");
+    var reader = new FileReader();
+    reader.onerror = function(){ setStatus("Could not read that file.", "err"); };
+    reader.onload = function(){
+      var buf = reader.result, job;
+      if (/\.docx$/.test(name)) job = readDocxItems(buf).then(parseItems);
+      else if (/\.pdf$/.test(name)){
+        job = window.PDFLib.PDFDocument.load(buf, { ignoreEncryption: true }).then(function(doc){
+          var kw = ""; try{ kw = doc.getKeywords() || ""; }catch(e){}
+          var m = String(kw).match(/CARISSA-MOD1:([A-Za-z0-9+\/=]+)/);
+          if (m){ try{ var vals = JSON.parse(decodeURIComponent(escape(atob(m[1])))); return { values: vals, count: Object.keys(vals).filter(function(k){ return String(vals[k] || "").trim(); }).length, exact: true }; }catch(e){} }
+          return readPdfItems(buf).then(parseItems);
+        });
+      } else { setStatus("Please upload a Word (.docx) or PDF file.", "err"); return; }
+      job.then(function(res){
+        if (!res || !res.count){ setStatus("I could not find anything to fill in. Check it is the Carissa pre/post moderation form, or type it in below.", "err"); return; }
+        if (hasContent() && !window.confirm("Replace what is on the form now with the uploaded document?")) { setStatus("Upload cancelled.", ""); return; }
+        currentId = null;
+        applyValues(res.values);
+        renderRecords();
+        setStatus(res.exact ? "Form restored from your PDF. Press “Save to folder” to keep it." : "Filled " + res.count + " entries from your document. Please check each section, then press “Save to folder”.", "ok");
+      }).catch(function(e){ setStatus((e && e.message) || "Could not read that document.", "err"); });
+    };
+    reader.readAsArrayBuffer(file);
+  }
+  $("uplBtn").addEventListener("click", function(){ $("uplFile").click(); });
+  $("uplFile").addEventListener("change", function(e){ handleUpload(e.target.files && e.target.files[0]); e.target.value = ""; });
+  var uplBox = $("upl");
+  ["dragenter", "dragover"].forEach(function(t){ uplBox.addEventListener(t, function(e){ e.preventDefault(); uplBox.classList.add("drag"); }); });
+  ["dragleave", "drop"].forEach(function(t){ uplBox.addEventListener(t, function(e){ e.preventDefault(); uplBox.classList.remove("drag"); if (t === "drop" && e.dataTransfer && e.dataTransfer.files[0]) handleUpload(e.dataTransfer.files[0]); }); });
+
+  loadRecords().then(function(){
+    var m = location.search.match(/[?&]record=([^&]+)/);
+    if (m) openRecord(decodeURIComponent(m[1]));
   });
 
   recalc();

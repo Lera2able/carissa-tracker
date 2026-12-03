@@ -1756,6 +1756,91 @@ async function handleLessonPlanDelete(request, env, corsOrigin) {
   return jsonResponse({ ok: true, records }, 200, corsOrigin);
 }
 
+// ---------------------------------------------------------------------------
+// Pre & post moderation records (every signed-in teacher; each sees only their own)
+// ---------------------------------------------------------------------------
+function moderationRecordsFromRow(row) {
+  const list = row && row.data && Array.isArray(row.data.moderation_records) ? row.data.moderation_records : [];
+  return list.slice().sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""));
+}
+
+async function saveModerationRecords(env, email, name, records) {
+  const saved = await supabasePost(
+    env,
+    "carissa_moderation_records?on_conflict=teacher_email",
+    {
+      teacher_email: email,
+      teacher_name: name || null,
+      data: { moderation_records: records },
+      updated_at: new Date().toISOString(),
+    },
+    "resolution=merge-duplicates,return=representation"
+  );
+  const savedRow = Array.isArray(saved) ? saved[0] : saved;
+  return moderationRecordsFromRow(savedRow);
+}
+
+async function handleModerationGet(request, env, corsOrigin) {
+  const auth = await requireTeacher(request, env, corsOrigin);
+  if (!auth.ok) return auth.res;
+  const email = String(auth.session.email || "").trim().toLowerCase();
+  if (!email) return jsonResponse({ records: [] }, 200, corsOrigin);
+  const rows = await supabaseGet(env, "carissa_moderation_records", { select: "*", teacher_email: `eq.${email}`, limit: "1" });
+  const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+  return jsonResponse({ records: moderationRecordsFromRow(row) }, 200, corsOrigin);
+}
+
+async function handleModerationSave(request, env, corsOrigin) {
+  const auth = await requireTeacher(request, env, corsOrigin);
+  if (!auth.ok) return auth.res;
+  const body = await readJsonBody(request);
+  const email = String(auth.session.email || "").trim().toLowerCase();
+  if (!email) return jsonResponse({ error: "Teacher email missing." }, 400, corsOrigin);
+  const fields = (body && typeof body.data === "object" && body.data && !Array.isArray(body.data)) ? body.data : null;
+  if (!fields) return jsonResponse({ error: "Moderation data missing." }, 400, corsOrigin);
+  if (JSON.stringify(fields).length > 200000) return jsonResponse({ error: "This moderation form is too large to save." }, 413, corsOrigin);
+  const now = new Date().toISOString();
+  const recordId =
+    (body && typeof body.id === "string" && body.id.trim()) ||
+    (crypto && crypto.randomUUID ? crypto.randomUUID() : "mod-" + Date.now());
+  const incoming = {
+    id: recordId,
+    subject: String(body.subject || "").trim().slice(0, 200),
+    grade: String(body.grade || "").trim().slice(0, 40),
+    educator: String(body.educator || "").trim().slice(0, 200),
+    updated_at: now,
+    fields,
+  };
+  const name = [auth.session.first_name, auth.session.surname].map((p) => String(p || "").trim()).filter(Boolean).join(" ");
+  const rows = await supabaseGet(env, "carissa_moderation_records", { select: "*", teacher_email: `eq.${email}`, limit: "1" });
+  const existing = Array.isArray(rows) && rows.length ? rows[0] : null;
+  const current = moderationRecordsFromRow(existing);
+  const idx = current.findIndex((r) => r.id === recordId);
+  if (idx >= 0) {
+    incoming.created_at = current[idx].created_at || now;
+    current[idx] = incoming;
+  } else {
+    incoming.created_at = now;
+    current.unshift(incoming);
+  }
+  const records = await saveModerationRecords(env, email, name, current);
+  return jsonResponse({ ok: true, record: incoming, records }, 200, corsOrigin);
+}
+
+async function handleModerationDelete(request, env, corsOrigin) {
+  const auth = await requireTeacher(request, env, corsOrigin);
+  if (!auth.ok) return auth.res;
+  const body = await readJsonBody(request);
+  const email = String(auth.session.email || "").trim().toLowerCase();
+  const id = body && typeof body.id === "string" ? body.id.trim() : "";
+  if (!email || !id) return jsonResponse({ error: "Record id missing." }, 400, corsOrigin);
+  const rows = await supabaseGet(env, "carissa_moderation_records", { select: "*", teacher_email: `eq.${email}`, limit: "1" });
+  const existing = Array.isArray(rows) && rows.length ? rows[0] : null;
+  const current = moderationRecordsFromRow(existing).filter((r) => r.id !== id);
+  const records = await saveModerationRecords(env, email, existing?.teacher_name || null, current);
+  return jsonResponse({ ok: true, records }, 200, corsOrigin);
+}
+
 function spipRecordsFromRow(row) {
   if (!row || !row.data) return [];
   if (Array.isArray(row.data.spip_records)) {
@@ -3612,6 +3697,16 @@ export default {
         return jsonResponse({ error: "Method not allowed" }, 405, corsOrigin);
       } catch (error) {
         return jsonResponse({ error: error?.message || "SPIP draft request failed" }, 500, corsOrigin);
+      }
+    }
+    if (url.pathname === "/api/moderation/draft") {
+      try {
+        if (request.method === "GET") return await handleModerationGet(request, env, corsOrigin);
+        if (request.method === "POST") return await handleModerationSave(request, env, corsOrigin);
+        if (request.method === "DELETE") return await handleModerationDelete(request, env, corsOrigin);
+        return jsonResponse({ error: "Method not allowed" }, 405, corsOrigin);
+      } catch (error) {
+        return jsonResponse({ error: error?.message || "Moderation request failed" }, 500, corsOrigin);
       }
     }
     if (url.pathname === "/api/lesson-plan/access") {
