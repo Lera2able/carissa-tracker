@@ -264,7 +264,7 @@
   <!-- 2 · QUARTERLY PERFORMANCE REVIEW -->
   <section class="card" id="sec-quarterly">
     <h2><span class="num">2</span> Quarterly performance review</h2>
-    <p class="sub">Pass, fail and average percentages per term, plus the overall figures. The educator, principal and DH sign the printed copy by hand, at the end of the document.</p>
+    <p class="sub">Pass, fail and average percentages per term, plus the overall figures. The educator, DH and principal sign the printed copy by hand, at the end of the document.</p>
     <div class="table-scroll">
       <table class="sheet" id="termTable">
         <thead>
@@ -287,14 +287,14 @@
         <div class="signature-box" role="img" aria-label="Blank educator signature box for signing on the printed copy"></div>
       </div>
       <div class="signature-cell">
-        <span class="signature-role">Principal Signature</span>
-        <span class="signature-note">Will sign after printing</span>
-        <div class="signature-box" role="img" aria-label="Blank principal signature box for signing on the printed copy"></div>
-      </div>
-      <div class="signature-cell">
         <span class="signature-role">DH Signature</span>
         <span class="signature-note">Will sign after printing</span>
         <div class="signature-box" role="img" aria-label="Blank DH signature box for signing on the printed copy"></div>
+      </div>
+      <div class="signature-cell">
+        <span class="signature-role">Principal Signature</span>
+        <span class="signature-note">Will sign after printing</span>
+        <div class="signature-box" role="img" aria-label="Blank principal signature box for signing on the printed copy"></div>
       </div>
     </div>
   </section>
@@ -2113,11 +2113,11 @@
     // Signature block: Educator, Principal and DH, moved to the very end of the document.
     var sigTable = tables[2];
     var dhRow = tableRows[2][1].cloneNode(true);
-    sigTable.appendChild(dhRow);
+    sigTable.insertBefore(dhRow, tableRows[2][1]);
     var sigRows = rows(sigTable);
-    [[values.educator, values.educator_signature], [values.principal, values.principal_signature], [values.dh, ""]].forEach(function(items, rowIndex){
+    [[values.educator, values.educator_signature], [values.dh, ""], [values.principal, values.principal_signature]].forEach(function(items, rowIndex){
       var rowCells = cells(sigRows[rowIndex]);
-      if (rowIndex === 2) docxSetTextAt(rowCells[0], 0, "DH: ");
+      if (rowIndex === 1) docxSetTextAt(rowCells[0], 0, "DH: ");
       docxSetTextAt(rowCells[0], 1, items[0]);
       docxSetText(rowCells[2], items[1]);
     });
@@ -3218,7 +3218,7 @@
     /* ---- End of document: Educator, Principal and DH signatures ---- */
     ensure(3 * 26 + 10);
     y -= 10;
-    [["EDUCATOR:", educator, v.educator_signature], ["PRINCIPAL:", v.principal || "", v.principal_signature], ["DH:", v.dh || "", v.dh_signature]].forEach(function(r){
+    [["EDUCATOR:", educator, v.educator_signature], ["DH:", v.dh || "", v.dh_signature], ["PRINCIPAL:", v.principal || "", v.principal_signature]].forEach(function(r){
       ensure(30);
       var base = y - 11;
       page.drawText(r[0], { x: MX, y: base, size: 10.5, font: bold, color: BLACK });
