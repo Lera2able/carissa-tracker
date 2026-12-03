@@ -82,7 +82,7 @@ await copyRecursive(repoRoot, outDir);
 const indexPath = path.join(outDir, "index.html");
 let indexHtml = await fs.readFile(indexPath, "utf8");
 const SPIP_TAG = '<script src="./spip-button.js?v=20261127openspip"></script>';
-const MOD_TAG = '<script src="./moderation-button.js?v=20261127a"></script>';
+const MOD_TAG = '<script src="./moderation-button.js?v=20261203a"></script>';
 {
   const marker = indexHtml.match(/<script src="\.\/app\.js[^"]*"><\/script>/);
   if (!marker) throw new Error("app.js script tag not found in index.html");

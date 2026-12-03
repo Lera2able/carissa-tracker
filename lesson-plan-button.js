@@ -39,7 +39,7 @@
     if (document.getElementById(CARD_ID)) return;
     // Sit directly after the SPIP card when it is there; otherwise go in
     // front of the "Chat with Admin" card in the same dashboard grid.
-    var spip = document.getElementById(SPIP_ID);
+    var spip = document.getElementById("moderation-dashboard-card") || document.getElementById(SPIP_ID);
     if (spip && spip.parentElement) {
       if (!spip.parentElement.querySelector("#" + CARD_ID)) {
         spip.parentElement.insertBefore(makeCard(), spip.nextSibling);
