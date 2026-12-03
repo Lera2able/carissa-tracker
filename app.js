@@ -6730,7 +6730,7 @@ ${trimmedReviewNote}` : noteHeader;
     const reportClasses = ASSESS_CLASS_NAMES.filter((c) => { const m = String(c).match(/Grade\s+(\d+)/i); return m && Number(m[1]) === reportGradeNum; });
     const reportRoster = [];
     reportClasses.forEach((cls) => { (CLASS_DATA[cls] || []).forEach((l) => reportRoster.push({ ...l, _class: cls })); });
-    reportRoster.sort((a, b) => String(a.surname || "").localeCompare(String(b.surname || "")) || String(a.firstname || "").localeCompare(String(b.firstname || "")));
+    reportRoster.sort((a, b) => String(a._class || "").localeCompare(String(b._class || ""), undefined, { numeric: true }) || String(a.surname || "").localeCompare(String(b.surname || "")) || String(a.firstname || "").localeCompare(String(b.firstname || "")));
     const reportTypingStats = new Map();
     reportRoster.forEach((learner) => {
       const row = { wpmValues: [], accValues: [], attempts: 0, latestAt: null };
