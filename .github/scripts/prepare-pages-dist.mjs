@@ -34,6 +34,14 @@ const ALLOWED_EXTS = new Set([
   ".woff",
   ".woff2",
   ".eot",
+  ".docx",
+  ".doc",
+  ".xlsx",
+  ".xls",
+  ".pptx",
+  ".ppt",
+  ".csv",
+  ".zip",
 ]);
 
 async function ensureCleanDir(dir) {
