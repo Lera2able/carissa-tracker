@@ -7302,6 +7302,8 @@ ${trimmedReviewNote}` : noteHeader;
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState("");
+    const [addingEmail, setAddingEmail] = useState("");
+    const [busyAdd, setBusyAdd] = useState(false);
     const load = useCallback(async () => {
       setLoading(true);
       try {
@@ -7389,6 +7391,34 @@ ${(g.class_names || []).join(", ")}`);
         alert("Could not save the PIN: " + e.message);
       }
     };
+    const addClass = async (g, className) => {
+      if (!className || busyAdd) return;
+      if ((g.class_names || []).includes(className)) return;
+      setBusyAdd(true);
+      try {
+        let pin = g.pin && g.pin !== "MIXED" ? String(g.pin) : "";
+        const payload = {
+          first_name: g.first_name,
+          surname: g.surname,
+          class_name: className,
+          whatsapp: g.whatsapp,
+          email: g.email,
+          login_enabled: true,
+          updated_at: (/* @__PURE__ */ new Date()).toISOString()
+        };
+        if (!pin) {
+          pin = String(Math.floor(1e4 + Math.random() * 9e4));
+          await db.patch("carissa_teacher_registrations", `email=ilike.${encodeURIComponent(g.email)}`, { pin, login_enabled: true, updated_at: (/* @__PURE__ */ new Date()).toISOString() });
+          setRows((prev) => prev.map((x) => (x.email || "").toLowerCase() === g.email ? { ...x, pin, login_enabled: true } : x));
+        }
+        const created = await db.post("carissa_teacher_registrations", { ...payload, pin });
+        setRows((prev) => [...prev, ...(Array.isArray(created) ? created : [])]);
+      } catch (e) {
+        alert(`Could not add ${className}: ${e.message}`);
+      }
+      setBusyAdd(false);
+      setAddingEmail("");
+    };
     const handleDelete = async (g) => {
       const name = `${g.first_name} ${g.surname}`.trim() || g.email;
       if (!confirm(`Delete ALL registrations for ${name}?
@@ -7429,8 +7459,12 @@ This cannot be undone.`)) return;
         placeholder: "Search by name, class, number or email...",
         style: { width: "100%", padding: "11px 14px", border: "2px solid #e3e6f0", borderRadius: "10px", marginBottom: "14px", fontSize: "14px" }
       }
-    ), filtered.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", color: "#999", padding: "40px 0" } }, rows.length === 0 ? "No registrations yet. Share the form link with the staff to get started." : "No registrations match your search.") : /* @__PURE__ */ React.createElement("div", { style: { overflowX: "auto" } }, /* @__PURE__ */ React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: "14px" } }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", { style: { background: "#f5f6ff", color: "#555", textAlign: "left" } }, ["#", "First Name", "Surname", "Classes", "WhatsApp", "Email", "Login", "Submitted", ""].map((h, i) => /* @__PURE__ */ React.createElement("th", { key: i, style: { padding: "10px 8px", borderBottom: "2px solid #e3e6f0", whiteSpace: "nowrap" } }, h)))), /* @__PURE__ */ React.createElement("tbody", null, filtered.map((g, i) => {
-      return /* @__PURE__ */ React.createElement("tr", { key: g.email, style: { background: i % 2 ? "#fafbff" : "white" } }, /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", color: "#999" } }, i + 1), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", fontWeight: 600, color: "#333" } }, g.first_name), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", fontWeight: 600, color: "#333" } }, g.surname), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", minWidth: "240px" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "13px" } }, g.class_names.join(", ")), g.class_names.length > 1 && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px" }, title: "Multi-class teacher" }, "\u{1F9E9}")), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", whiteSpace: "nowrap" } }, g.whatsapp), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px" } }, g.email), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", whiteSpace: "nowrap" } }, g.pin && g.pin !== "MIXED" ? /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("code", { style: { background: "#eef1ff", color: "#4c51bf", padding: "3px 8px", borderRadius: "6px", fontWeight: 700, letterSpacing: "1px" } }, g.pin), /* @__PURE__ */ React.createElement("button", { onClick: () => createLogin(g), title: "Reset PIN (applies to all their classes)", style: { border: "none", background: "transparent", cursor: "pointer", marginLeft: "6px" } }, "\u21BB")) : /* @__PURE__ */ React.createElement("button", { onClick: () => createLogin(g), style: { padding: "5px 10px", borderRadius: "7px", border: "none", background: "linear-gradient(135deg,#667eea,#764ba2)", color: "white", fontSize: "12px", fontWeight: 600, cursor: "pointer" } }, g.pin === "MIXED" ? "\u{1F9F9} Fix PIN" : "\u{1F511} Create PIN")), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", whiteSpace: "nowrap", color: "#777" } }, new Date(g.latest_created_at).toLocaleDateString("en-ZA"), " ", new Date(g.latest_created_at).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => handleDelete(g), title: "Delete this teacher (all classes)", style: { border: "none", background: "transparent", cursor: "pointer", fontSize: "15px" } }, "\u{1F5D1}")));
+    ), filtered.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", color: "#999", padding: "40px 0" } }, rows.length === 0 ? "No registrations yet. Share the form link with the staff to get started." : "No registrations match your search.") : /* @__PURE__ */ React.createElement("div", { style: { overflowX: "auto" } }, /* @__PURE__ */ React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: "14px" } }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", { style: { background: "#f5f6ff", color: "#555", textAlign: "left" } }, ["#", "First Name", "Surname", "Add Class", "Classes", "WhatsApp", "Email", "Login", "Submitted", ""].map((h, i) => /* @__PURE__ */ React.createElement("th", { key: i, style: { padding: "10px 8px", borderBottom: "2px solid #e3e6f0", whiteSpace: "nowrap" } }, h)))), /* @__PURE__ */ React.createElement("tbody", null, filtered.map((g, i) => {
+      return /* @__PURE__ */ React.createElement("tr", { key: g.email, style: { background: i % 2 ? "#fafbff" : "white" } }, /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", color: "#999" } }, i + 1), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", fontWeight: 600, color: "#333" } }, g.first_name), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", fontWeight: 600, color: "#333" } }, g.surname), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", whiteSpace: "nowrap" } }, (() => {
+        const available = CLASS_NAMES.filter((c) => !g.class_names.includes(c));
+        if (addingEmail === g.email) return /* @__PURE__ */ React.createElement("select", { autoFocus: true, defaultValue: "", disabled: busyAdd, onChange: (e) => { if (e.target.value) addClass(g, e.target.value); }, onBlur: () => setAddingEmail(""), style: { padding: "6px 8px", borderRadius: "8px", border: "2px solid #667eea", background: "white", fontSize: "13px", minWidth: "150px", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Choose class..."), available.map((c) => /* @__PURE__ */ React.createElement("option", { key: c, value: c }, c)));
+        return /* @__PURE__ */ React.createElement("button", { onClick: () => setAddingEmail(g.email), disabled: !available.length, title: available.length ? "Add a class for this teacher" : "This teacher already has every class", style: { padding: "5px 10px", borderRadius: "7px", border: "1px solid #667eea", background: "white", color: "#667eea", fontSize: "12px", fontWeight: 600, cursor: available.length ? "pointer" : "not-allowed", opacity: available.length ? 1 : 0.5 } }, "\u2795 Add class");
+      })()), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", minWidth: "240px" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "13px" } }, g.class_names.join(", ")), g.class_names.length > 1 && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "6px" }, title: "Multi-class teacher" }, "\u{1F9E9}")), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", whiteSpace: "nowrap" } }, g.whatsapp), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px" } }, g.email), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", whiteSpace: "nowrap" } }, g.pin && g.pin !== "MIXED" ? /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("code", { style: { background: "#eef1ff", color: "#4c51bf", padding: "3px 8px", borderRadius: "6px", fontWeight: 700, letterSpacing: "1px" } }, g.pin), /* @__PURE__ */ React.createElement("button", { onClick: () => createLogin(g), title: "Reset PIN (applies to all their classes)", style: { border: "none", background: "transparent", cursor: "pointer", marginLeft: "6px" } }, "\u21BB")) : /* @__PURE__ */ React.createElement("button", { onClick: () => createLogin(g), style: { padding: "5px 10px", borderRadius: "7px", border: "none", background: "linear-gradient(135deg,#667eea,#764ba2)", color: "white", fontSize: "12px", fontWeight: 600, cursor: "pointer" } }, g.pin === "MIXED" ? "\u{1F9F9} Fix PIN" : "\u{1F511} Create PIN")), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px", whiteSpace: "nowrap", color: "#777" } }, new Date(g.latest_created_at).toLocaleDateString("en-ZA"), " ", new Date(g.latest_created_at).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })), /* @__PURE__ */ React.createElement("td", { style: { padding: "9px 8px" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => handleDelete(g), title: "Delete this teacher (all classes)", style: { border: "none", background: "transparent", cursor: "pointer", fontSize: "15px" } }, "\u{1F5D1}")));
     })))));
   }
   function ChatsAdminTab({ chats, setChats }) {
