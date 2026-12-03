@@ -98,12 +98,12 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;}
   .grid .wide{grid-column:1/-1;}
   .signature-heading{margin:20px 0 0;font-size:16px;color:var(--ink-soft);}
-  .signature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:10px;}
+  .signature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:10px;}
   .signature-cell{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;}
   .signature-role{display:block;margin-bottom:9px;font-size:14px;font-weight:700;color:var(--ink);}
   .signature-note{display:block;margin:-3px 0 8px;font-size:12px;color:var(--ink-faint);font-style:italic;}
   .signature-box{height:76px;border:2px solid #111;background:#fff;border-radius:5px;}
-  @media (max-width:640px){.signature-grid{grid-template-columns:1fr;}}
+  @media (max-width:900px){.signature-grid{grid-template-columns:1fr;}}
   label.lbl{display:block;margin-bottom:7px;color:#333;font-weight:600;font-size:13.5px;}
   .hint{font-weight:400;color:var(--ink-faint);font-size:12px;}
   input.inp,textarea.inp,select.inp{
@@ -254,6 +254,7 @@
       <input type="hidden" id="grade" data-field="grade"/>
       <div><label class="lbl" for="educator">Educator</label><input class="inp" id="educator" data-field="educator" placeholder="Educator name"/></div>
       <div><label class="lbl" for="principal">Principal</label><input class="inp" id="principal" data-field="principal" placeholder="Principal name"/></div>
+      <div><label class="lbl" for="dh">Departmental Head (DH)</label><input class="inp" id="dh" data-field="dh" placeholder="DH name"/></div>
       <div><label class="lbl" for="previous">Previous average (%)</label><input class="inp" id="previous" data-field="previous" inputmode="decimal" placeholder="Example: 54"/></div>
       <div><label class="lbl" for="current_target">Current target (%)</label><input class="inp" id="current_target" data-field="current_target" inputmode="decimal" placeholder="Example: 65"/></div>
       <div><label class="lbl" for="average">Average (%)</label><input class="inp" id="average" data-field="average" inputmode="decimal" placeholder="Example: 58"/></div>
@@ -263,7 +264,7 @@
   <!-- 2 · QUARTERLY PERFORMANCE REVIEW -->
   <section class="card" id="sec-quarterly">
     <h2><span class="num">2</span> Quarterly performance review</h2>
-    <p class="sub">Pass, fail and average percentages per term, plus the overall figures. The educator and principal sign the printed copy by hand.</p>
+    <p class="sub">Pass, fail and average percentages per term, plus the overall figures. The educator, principal and DH sign the printed copy by hand, at the end of the document.</p>
     <div class="table-scroll">
       <table class="sheet" id="termTable">
         <thead>
@@ -279,7 +280,7 @@
       </table>
     </div>
     <h3 class="signature-heading">Signatures</h3>
-    <div class="signature-grid" aria-label="Blank educator and principal signature boxes">
+    <div class="signature-grid" aria-label="Blank educator, principal and DH signature boxes">
       <div class="signature-cell">
         <span class="signature-role">Educator Signature</span>
         <span class="signature-note">Will sign after printing</span>
@@ -289,6 +290,11 @@
         <span class="signature-role">Principal Signature</span>
         <span class="signature-note">Will sign after printing</span>
         <div class="signature-box" role="img" aria-label="Blank principal signature box for signing on the printed copy"></div>
+      </div>
+      <div class="signature-cell">
+        <span class="signature-role">DH Signature</span>
+        <span class="signature-note">Will sign after printing</span>
+        <div class="signature-box" role="img" aria-label="Blank DH signature box for signing on the printed copy"></div>
       </div>
     </div>
   </section>
@@ -2104,11 +2110,23 @@
       docxSetText(rowCells[0], termLabels[rowIndex]);
       names.forEach(function(name, colIndex){ docxSetText(rowCells[colIndex + 1], withPct(values[name])); });
     });
-    [[values.educator, values.educator_signature], [values.principal, values.principal_signature]].forEach(function(items, rowIndex){
-      var rowCells = cells(tableRows[2][rowIndex]);
+    // Signature block: Educator, Principal and DH, moved to the very end of the document.
+    var sigTable = tables[2];
+    var dhRow = tableRows[2][1].cloneNode(true);
+    sigTable.appendChild(dhRow);
+    var sigRows = rows(sigTable);
+    [[values.educator, values.educator_signature], [values.principal, values.principal_signature], [values.dh, ""]].forEach(function(items, rowIndex){
+      var rowCells = cells(sigRows[rowIndex]);
+      if (rowIndex === 2) docxSetTextAt(rowCells[0], 0, "DH: ");
       docxSetTextAt(rowCells[0], 1, items[0]);
       docxSetText(rowCells[2], items[1]);
     });
+    var body = sigTable.parentNode;
+    var lastEl = body.lastChild;
+    while (lastEl && !(lastEl.localName === "sectPr")) lastEl = lastEl.previousSibling;
+    var gap = doc.createElementNS(W_NS, "w:p");
+    body.insertBefore(gap, lastEl || null);
+    body.insertBefore(sigTable, lastEl || null);
 
     ["topic_q", "mark_out_q", "total_mark_q", "avg_pct_q"].forEach(function(prefix, rowIndex){
       var rowCells = cells(tableRows[3][rowIndex + 1]);
@@ -2541,7 +2559,7 @@
   }
   function allFieldNames(){
     var names = ["subject","grade","previous","current_target","average","educator","educator_signature",
-      "principal","principal_signature","ia_grade","ia_subject","ia_educator","comments","grid_grade",
+      "principal","principal_signature","dh","ia_grade","ia_subject","ia_educator","comments","grid_grade",
       "sip_subject","sip_grade","sip_educator","ip_term","ip_subject","ip_grade","ip_educator"];
     ["1st","2nd","3rd","4th"].forEach(function(t){
       names.push(t + "_term_pass", t + "_term_fail", t + "_term_avg");
@@ -3122,19 +3140,6 @@
       drawRow(MX, w4, [C(r[0], { bold: true }), C(withPct(v[r[1] + "_pass"])), C(withPct(v[r[1] + "_fail"])), C(withPct(v[r[1] + "_avg"]))], { size: 10, minH: 18 });
     });
     y -= 18;
-    [["EDUCATOR:", educator, v.educator_signature], ["PRINCIPAL:", v.principal || "", v.principal_signature]].forEach(function(r){
-      ensure(26);
-      var base = y - 11;
-      page.drawText(r[0], { x: MX, y: base, size: 10.5, font: bold, color: BLACK });
-      var lx = MX + bold.widthOfTextAtSize(r[0], 10.5) + 6;
-      page.drawText(safe(regular, r[1]), { x: lx, y: base, size: 10.5, font: regular, color: BLACK });
-      page.drawLine({ start: { x: lx, y: base - 2 }, end: { x: lx + 200, y: base - 2 }, thickness: 0.6, color: BLACK });
-      page.drawText("SIGNATURE:", { x: MX + 330, y: base, size: 10.5, font: bold, color: BLACK });
-      page.drawLine({ start: { x: MX + 420, y: base - 2 }, end: { x: MX + 620, y: base - 2 }, thickness: 0.6, color: BLACK });
-      if (r[2]) page.drawText(safe(regular, r[2]), { x: MX + 424, y: base, size: 10.5, font: regular, color: BLACK });
-      y -= 28;
-    });
-
     /* ---- Page 2: item analysis ---- */
     newPage();
     centred("ITEM ANALYSIS", 14, bold, BLACK, 10);
@@ -3207,8 +3212,24 @@
     var wi = [CW * 0.19, CW * 0.10, CW * 0.10, CW * 0.19, CW * 0.19, CW * 0.11, CW * 0.12];
     drawRow(MX, wi, ["TOPIC", "DATE", "TIME", "EVIDENCE", "PERFORMANCE INDICATOR", "PERCENTAGE %", "SIGNATURE OF HOD"].map(function(t){ return H(t, { align: "center", vmid: true }); }), { size: 9, minH: 30 });
     for (var I = 1; I <= 5; I++){
-      drawRow(MX, wi, ["topic", "date", "time", "evidence", "performance_indicator", "percentage", "hod_signature"].map(function(f){ return C(v["ip" + I + "_" + f]); }), { size: 9.5, minH: 52 });
+      drawRow(MX, wi, ["topic", "date", "time", "evidence", "performance_indicator", "percentage", "hod_signature"].map(function(f){ return C(v["ip" + I + "_" + f]); }), { size: 9.5, minH: 40 });
     }
+
+    /* ---- End of document: Educator, Principal and DH signatures ---- */
+    ensure(3 * 26 + 10);
+    y -= 10;
+    [["EDUCATOR:", educator, v.educator_signature], ["PRINCIPAL:", v.principal || "", v.principal_signature], ["DH:", v.dh || "", v.dh_signature]].forEach(function(r){
+      ensure(30);
+      var base = y - 11;
+      page.drawText(r[0], { x: MX, y: base, size: 10.5, font: bold, color: BLACK });
+      var lx = MX + bold.widthOfTextAtSize(r[0], 10.5) + 6;
+      page.drawText(safe(regular, r[1]), { x: lx, y: base, size: 10.5, font: regular, color: BLACK });
+      page.drawLine({ start: { x: lx, y: base - 2 }, end: { x: MX + 300, y: base - 2 }, thickness: 0.6, color: BLACK });
+      page.drawText("SIGNATURE:", { x: MX + 330, y: base, size: 10.5, font: bold, color: BLACK });
+      page.drawLine({ start: { x: MX + 420, y: base - 2 }, end: { x: MX + 620, y: base - 2 }, thickness: 0.6, color: BLACK });
+      if (r[2]) page.drawText(safe(regular, r[2]), { x: MX + 424, y: base, size: 10.5, font: regular, color: BLACK });
+      y -= 26;
+    });
 
     // keep the hidden data block so an uploaded copy of this PDF can be re-imported
     try{
