@@ -8488,7 +8488,7 @@ ${sectionsHtml}
             subject: subject.trim(),
             text: message.trim(),
             html: message.trim().replace(/\n/g, "<br>"),
-            attachments: attachments.map((a) => ({ filename: a.name, contentType: a.type, content: a.content }))
+            attachments: attachments.map((a) => ({ filename: a.name, contentType: a.type, size: a.size, content: a.content }))
           }
         });
         setStatus({ type: "success", text: "Email sent successfully!" });

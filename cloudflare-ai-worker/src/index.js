@@ -2163,9 +2163,29 @@ function emailErrorStatus(code) {
   return 502;
 }
 
+// Decode a base64 attachment into real bytes so the file is sent as binary.
+// Accepts plain base64, URL-safe base64 and "data:...;base64," prefixes, ignores whitespace.
+function decodeAttachmentBase64(input) {
+  let b64 = String(input || "").trim();
+  const comma = b64.indexOf(",");
+  if (/^data:/i.test(b64) && comma >= 0) b64 = b64.slice(comma + 1);
+  b64 = b64.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+  if (!b64 || /[^A-Za-z0-9+/=]/.test(b64)) throw new Error("not valid base64");
+  b64 = b64.replace(/=+$/, "");
+  if (b64.length % 4 === 1) throw new Error("base64 is incomplete");
+  b64 += "=".repeat((4 - (b64.length % 4)) % 4);
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+const MAX_EMAIL_TOTAL_ATTACHMENT_BYTES = 3.5 * 1024 * 1024; // keeps the whole message under the 5 MiB send limit
+
 async function handleEmailSend(request, env, corsOrigin) {
-  const auth = await requireAdminTeacher(request, env, corsOrigin);
+  const auth = await requireTeacher(request, env, corsOrigin);
   if (!auth.ok) return auth.res;
+  const sessionEmail = String(auth.session.email || "").trim().toLowerCase();
+  const isAdmin = (await getAdminAllowedEmails(env)).includes(sessionEmail);
 
   if (!env.EMAIL) {
     return jsonResponse({ error: "The EMAIL binding is not configured on this Worker." }, 500, corsOrigin);
@@ -2181,8 +2201,9 @@ async function handleEmailSend(request, env, corsOrigin) {
   if (!to.length) {
     return jsonResponse({ error: "At least one recipient is required in 'to'." }, 400, corsOrigin);
   }
-  if (to.length > MAX_EMAIL_RECIPIENTS) {
-    return jsonResponse({ error: `A maximum of ${MAX_EMAIL_RECIPIENTS} recipients is allowed.` }, 400, corsOrigin);
+  const recipientCap = isAdmin ? MAX_EMAIL_RECIPIENTS : 20;
+  if (to.length > recipientCap) {
+    return jsonResponse({ error: `A maximum of ${recipientCap} recipients is allowed.` }, 400, corsOrigin);
   }
   const invalidRecipient = to.find((address) => !isValidEmailAddress(address));
   if (invalidRecipient) {
@@ -2199,6 +2220,14 @@ async function handleEmailSend(request, env, corsOrigin) {
     return jsonResponse({ error: `Invalid CC address: ${invalidCc}` }, 400, corsOrigin);
   }
 
+  // Non-admin teachers always send from the school's admin address, under their own name,
+  // and replies go to their own email. Admins may still choose the sender details.
+  const teacherName = [auth.session.first_name, auth.session.surname].filter(Boolean).join(" ").trim();
+  if (!isAdmin) {
+    body.from = "admin@" + EMAIL_SENDER_DOMAIN;
+    body.fromName = teacherName ? `${teacherName} (Carissa Primary)` : "Carissa Primary";
+    body.replyTo = sessionEmail;
+  }
   const fromAddress = emailAddressOf(body.from) || DEFAULT_EMAIL_FROM;
   if (!isValidEmailAddress(fromAddress) || !fromAddress.endsWith(`@${EMAIL_SENDER_DOMAIN}`)) {
     return jsonResponse({ error: `'from' must be an address on ${EMAIL_SENDER_DOMAIN}.` }, 400, corsOrigin);
@@ -2236,16 +2265,31 @@ async function handleEmailSend(request, env, corsOrigin) {
       return jsonResponse({ error: `A maximum of ${MAX_EMAIL_ATTACHMENTS} attachments is allowed.` }, 400, corsOrigin);
     }
     const sanitized = [];
+    let totalBytes = 0;
     for (const att of body.attachments) {
       if (!att || typeof att !== "object") continue;
-      const filename = String(att.filename || "").trim();
-      const type = String(att.contentType || att.type || "application/octet-stream").trim();
+      const filename = String(att.filename || "").replace(/[\\/\r\n"]/g, "_").trim();
+      const type = String(att.contentType || att.type || "application/octet-stream").trim() || "application/octet-stream";
       const content = typeof att.content === "string" ? att.content : "";
       if (!filename || !content) continue;
       if (content.length > MAX_EMAIL_ATTACHMENT_BYTES_BASE64) {
-        return jsonResponse({ error: `Attachment "${filename}" exceeds the maximum size of ${MAX_EMAIL_ATTACHMENT_BYTES_BASE64} base64 characters.` }, 400, corsOrigin);
+        return jsonResponse({ error: `"${filename}" is too big. Please send files of about 3 MB or less in total.` }, 400, corsOrigin);
       }
-      sanitized.push({ filename, type, content, disposition: "attachment" });
+      let bytes;
+      try {
+        bytes = decodeAttachmentBase64(content);
+      } catch (e) {
+        return jsonResponse({ error: `"${filename}" arrived damaged (${e.message}). Please attach it again.` }, 400, corsOrigin);
+      }
+      const declared = Number(att.size);
+      if (Number.isFinite(declared) && declared > 0 && declared !== bytes.length) {
+        return jsonResponse({ error: `"${filename}" arrived incomplete (${bytes.length} of ${declared} bytes). Nothing was sent. Please attach it again.` }, 400, corsOrigin);
+      }
+      totalBytes += bytes.length;
+      if (totalBytes > MAX_EMAIL_TOTAL_ATTACHMENT_BYTES) {
+        return jsonResponse({ error: "The attachments are too big together. Please keep them to about 3.5 MB in total." }, 400, corsOrigin);
+      }
+      sanitized.push({ filename, type, content: bytes.buffer, disposition: "attachment" });
     }
     if (sanitized.length) message.attachments = sanitized;
   }

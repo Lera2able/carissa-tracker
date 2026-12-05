@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Send Email — Carissa Primary School</title>
+<style>
+  :root{--bg:#f0f2ff;--card:#fff;--ink:#1f2937;--faint:#64748b;--brand:#4f46e5;--brand-dark:#4338ca;--soft:#eef2ff;--border:#c7d2fe;--line:#e2e8f0;--err:#b91c1c;--ok:#047857;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 80px;}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border-radius:15px;box-shadow:0 10px 30px rgba(15,23,42,.1);padding:18px 22px;margin-bottom:16px;}
+  header img{width:54px;height:54px;object-fit:contain;}
+  header h1{margin:0;font-size:21px;color:var(--brand-dark);}
+  header p{margin:2px 0 0;font-size:13.5px;color:var(--faint);}
+  header .grow{flex:1;min-width:200px;}
+  a.back{font-size:13px;font-weight:700;color:var(--brand-dark);text-decoration:none;background:var(--soft);border:1px solid var(--border);border-radius:999px;padding:8px 14px;}
+  .panel{background:var(--card);border-radius:15px;box-shadow:0 10px 30px rgba(15,23,42,.08);padding:22px;}
+  label{display:block;font-weight:600;font-size:13.5px;margin:14px 0 6px;}
+  label:first-child{margin-top:0;}
+  input[type=text],input[type=email],textarea{width:100%;padding:12px;border:2px solid #d5dbe7;border-radius:8px;font:inherit;font-size:15px;outline:none;}
+  input:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(79,70,229,.15);}
+  textarea{min-height:200px;resize:vertical;}
+  .hint{font-weight:400;color:var(--faint);font-size:12.5px;}
+  .btn{font:inherit;font-weight:700;font-size:14px;padding:11px 18px;border-radius:9px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;}
+  .btn.ghost{background:#fff;color:var(--brand-dark);border-color:var(--border);}
+  .btn:disabled{opacity:.6;cursor:not-allowed;}
+  .files{display:flex;flex-direction:column;gap:6px;margin:10px 0;}
+  .file{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);background:#f8fafc;border-radius:8px;padding:8px 12px;font-size:14px;}
+  .file button{border:0;background:transparent;color:var(--err);font-weight:700;cursor:pointer;font-size:13px;}
+  .status{margin-top:14px;padding:11px 14px;border-radius:8px;font-size:14px;display:none;}
+  .status.ok{display:block;background:#ecfdf5;color:var(--ok);border:1px solid #a7f3d0;}
+  .status.err{display:block;background:#fef2f2;color:var(--err);border:1px solid #fecaca;}
+  #gate{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="./school-crest.png" alt="Carissa Primary School crest"/>
+    <div class="grow"><h1>Send Email</h1><p id="who">Carissa Primary School · Send an email with attachments.</p></div>
+    <a class="back" href="./">Back to the dashboard</a>
+  </header>
+
+  <div class="panel" id="gate"></div>
+
+  <div class="panel" id="main">
+    <label for="to">To <span class="hint">(separate several addresses with commas, up to 20)</span></label>
+    <input type="text" id="to" autocomplete="off" placeholder="parent@example.com"/>
+    <label for="cc">CC <span class="hint">(optional)</span></label>
+    <input type="text" id="cc" autocomplete="off"/>
+    <label for="subject">Subject</label>
+    <input type="text" id="subject" autocomplete="off"/>
+    <label for="message">Message</label>
+    <textarea id="message"></textarea>
+
+    <label>Attachments <span class="hint">(about 3.5 MB in total, for example Word, PDF or pictures)</span></label>
+    <input type="file" id="file" multiple style="display:none"/>
+    <button class="btn ghost" type="button" id="attach">📎 Attach files</button>
+    <div class="files" id="files"></div>
+
+    <p class="hint">Your email is sent from the school address under your name. Replies come to your own email address.</p>
+    <button class="btn" type="button" id="send" style="width:100%">Send email</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MAX_TOTAL = 3.5 * 1024 * 1024;
+  var files = [];
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+  function setStatus(msg, kind){ var s = $("status"); s.textContent = msg || ""; s.className = "status" + (kind ? " " + kind : ""); }
+  function fmtSize(n){ return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+  function total(){ return files.reduce(function(a, f){ return a + f.size; }, 0); }
+  function renderFiles(){
+    $("files").innerHTML = files.map(function(f, i){
+      return '<div class="file"><span>📄 ' + esc(f.name) + ' <span class="hint">(' + fmtSize(f.size) + ')</span></span><button type="button" data-rm="' + i + '">Remove</button></div>';
+    }).join("");
+  }
+  // Read the file's real bytes and turn them into base64 in safe chunks.
+  function toBase64(buf){
+    var bytes = new Uint8Array(buf), out = "", CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) out += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(out);
+  }
+  function readFile(file){
+    return new Promise(function(resolve, reject){
+      var r = new FileReader();
+      r.onload = function(){ resolve(r.result); };
+      r.onerror = function(){ reject(r.error || new Error("read failed")); };
+      r.readAsArrayBuffer(file);
+    });
+  }
+  $("attach").addEventListener("click", function(){ $("file").click(); });
+  $("file").addEventListener("change", function(ev){
+    var picked = Array.prototype.slice.call(ev.target.files || []); ev.target.value = "";
+    setStatus("");
+    picked.reduce(function(p, file){
+      return p.then(function(){
+        if (total() + file.size > MAX_TOTAL){ setStatus("“" + file.name + "” was not added: the attachments would be over 3.5 MB in total. Try a smaller file, or send it a different way.", "err"); return; }
+        return readFile(file).then(function(buf){
+          if (buf.byteLength !== file.size){ setStatus("“" + file.name + "” could not be read completely. Please try again.", "err"); return; }
+          files.push({ name: file.name, type: file.type || "application/octet-stream", size: buf.byteLength, content: toBase64(buf) });
+        }).catch(function(){ setStatus("Could not read “" + file.name + "”.", "err"); });
+      });
+    }, Promise.resolve()).then(renderFiles);
+  });
+  $("files").addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest("[data-rm]") : null; if (!b) return;
+    files.splice(Number(b.getAttribute("data-rm")), 1); renderFiles();
+  });
+  function list(v){ return String(v || "").split(/[,;\s]+/).map(function(s){ return s.trim(); }).filter(Boolean); }
+  $("send").addEventListener("click", function(){
+    var to = list($("to").value), cc = list($("cc").value), subject = $("subject").value.trim(), message = $("message").value.trim();
+    if (!to.length || !subject || !message){ setStatus("Please fill in To, Subject and Message.", "err"); return; }
+    var btn = $("send"); btn.disabled = true; setStatus("Sending…");
+    fetch("/api/email/send", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ to: to, cc: cc, subject: subject, text: message, html: esc(message).replace(/\n/g, "<br>"),
+        attachments: files.map(function(f){ return { filename: f.name, contentType: f.type, size: f.size, content: f.content }; }) }) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, status: r.status, j: j }; }); })
+      .then(function(x){
+        if (x.status === 401) throw new Error("Please log in on the teacher dashboard first, then try again.");
+        if (!x.ok) throw new Error((x.j && x.j.error) || "The email could not be sent.");
+        setStatus("Email sent to " + to.join(", ") + (files.length ? " with " + files.length + (files.length === 1 ? " attachment." : " attachments.") : "."), "ok");
+        $("to").value = $("cc").value = $("subject").value = $("message").value = ""; files = []; renderFiles();
+      })
+      .catch(function(e){ setStatus((e && e.message) || "The email could not be sent.", "err"); })
+      .then(function(){ btn.disabled = false; });
+  });
+  fetch("/api/auth/teacher/session", { credentials: "include" })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      var s = j && j.session;
+      if (!s){ $("main").style.display = "none"; var g = $("gate"); g.style.display = "block"; g.innerHTML = "<b>Please log in first.</b><br>Open the <a href=\"./\">teacher dashboard</a>, log in, then come back to send an email."; return; }
+      $("who").textContent = "Sending as " + [s.first_name, s.surname].filter(Boolean).join(" ") + " · replies go to " + s.email;
+    }).catch(function(){});
+})();
+</script>
+</body>
+</html>
