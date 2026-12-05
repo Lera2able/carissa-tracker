@@ -315,7 +315,7 @@
 
     <section class="card" id="sec-reflect">
       <h2><span class="num">5</span> Reflection and sign-off</h2>
-      <p class="sub">Complete the reflection after the lesson. The educator and the DH sign the printed copy by hand.</p>
+      <p class="sub">Complete the reflection after the lesson. The educator, the DH and the principal sign the printed copy by hand, in that order.</p>
       <div class="grid">
         <div class="wide"><label class="lbl" for="f-reflection">Educator’s reflection</label>
           <textarea class="inp" id="f-reflection" data-field="reflection" rows="5"></textarea></div>
@@ -325,6 +325,10 @@
           <input class="inp" id="f-dh" data-field="dh" autocomplete="off"/></div>
         <div><label class="lbl" for="f-dhdate">DH signing date</label>
           <input class="inp" id="f-dhdate" data-field="dhDate" type="date"/></div>
+        <div><label class="lbl" for="f-principal">Principal name</label>
+          <input class="inp" id="f-principal" data-field="principal" autocomplete="off"/></div>
+        <div><label class="lbl" for="f-prdate">Principal signing date</label>
+          <input class="inp" id="f-prdate" data-field="principalDate" type="date"/></div>
       </div>
       <div class="sigbox" style="margin-top:16px;">The “Sign:” lines are left empty on the printed lesson plan so you can sign by hand.</div>
     </section>
@@ -357,6 +361,7 @@
   var API = "/api";
   var DEFAULT_EDUCATOR = "Mrs E. Makandiwona";
   var DEFAULT_DH = "Mrs M.Moyo";
+  var DEFAULT_PRINCIPAL = "Ms V. Sibande";
   var LIST_KEYS = ["content","concepts","aims","methods","teaching","learning","resources","assessment","diversity"];
   var METHODS = ["Question and answer","Demonstration method","Class discussion","One on one method","Differentiated instruction","Peer education","Group work"];
   var ASSESSMENTS = ["Classwork","Homework","Worksheets"];
@@ -387,12 +392,12 @@
   function blankData(){
     return { term:"Term 4", grade:"", week:"", subject:"Social Sciences", educator:educatorName, discipline:"", duration:"", date:"", topic:"",
       content:"", concepts:"", aims:"", methods:"", teaching:"", learning:"", resources:"", assessment:"", diversity:"",
-      reflection:"", refDate:"", dh:DEFAULT_DH, dhDate:"" };
+      reflection:"", refDate:"", dh:DEFAULT_DH, dhDate:"", principal:DEFAULT_PRINCIPAL, principalDate:"" };
   }
   function getData(){
     var d = {};
     all("[data-field]").forEach(function(n){ d[n.getAttribute("data-field")] = String(n.value || "").replace(/\s+$/,""); });
-    ["week","subject","educator","discipline","duration","topic","dh"].forEach(function(k){ d[k] = String(d[k]||"").replace(/\s+/g," ").trim(); });
+    ["week","subject","educator","discipline","duration","topic","dh","principal"].forEach(function(k){ d[k] = String(d[k]||"").replace(/\s+/g," ").trim(); });
     return d;
   }
   function setData(d){
@@ -503,6 +508,10 @@
     r3(labelled("DH:", d.dh), null, "dh");
     r3(labelled("Date:", nice(d.dhDate)), null, "dhDate");
     r3(labelled("Sign:", ""), "signrow");
+    r3(mk("div", "blank"));
+    r3(labelled("Principal:", d.principal), null, "principal");
+    r3(labelled("Date:", nice(d.principalDate)), null, "principalDate");
+    r3(labelled("Sign:", ""), "signrow");
     keep.appendChild(t3);
     root.appendChild(keep);
 
@@ -609,6 +618,10 @@
       one(wp(wr(""))),
       one(wlabel("DH:", d.dh)),
       one(wlabel("Date:", nice(d.dhDate))),
+      one(wlabel("Sign:", "") + wp(wr(""), { after:100 })),
+      one(wp(wr(""))),
+      one(wlabel("Principal:", d.principal)),
+      one(wlabel("Date:", nice(d.principalDate))),
       one(wlabel("Sign:", "") + wp(wr(""), { after:100 }))
     ]);
     return x;
@@ -664,7 +677,9 @@
     {k:"reflection",g:4,e:"💭",q:"What is your reflection on the lesson?",h:"You can leave this empty and complete it after the lesson.",t:"area",ph:"How did the lesson go?"},
     {k:"refDate",g:4,e:"🗓️",q:"What is the educator’s signing date?",h:"Leave it empty if you will write it by hand.",t:"date"},
     {k:"dh",g:4,e:"🧑‍💼",q:"Who is the DH?",t:"text"},
-    {k:"dhDate",g:4,e:"🗓️",q:"What is the DH’s signing date?",h:"Leave it empty if the DH will write it by hand.",t:"date"}
+    {k:"dhDate",g:4,e:"🗓️",q:"What is the DH’s signing date?",h:"Leave it empty if the DH will write it by hand.",t:"date"},
+    {k:"principal",g:4,e:"🏫",q:"Who is the Principal?",h:"The Principal signs last, after the educator and the DH.",t:"text"},
+    {k:"principalDate",g:4,e:"🗓️",q:"What is the Principal’s signing date?",h:"Leave it empty if the Principal will write it by hand.",t:"date"}
   ];
   var CHEERS = ["Nice start!","Lovely, keep going!","You are flying!","Great answer!","Halfway there soon!","Looking good!","Almost there!","Super neat!"];
   var qi = 0, wiz = { box:$("wizard"), stage:$("qstage"), bar:$("qbar"), count:$("qcount"), back:$("qBack"), skip:$("qSkip"), next:$("qNext"), cheer:$("qcheer") };
@@ -801,7 +816,7 @@
     return "";
   }
   function parsePlanLines(ls){
-    var out = {}, lists = {}, cur = null, signOff = false, dateCount = 0, found = 0;
+    var out = {}, lists = {}, cur = null, signOff = false, dateCount = 0, found = 0, lastSign = "";
     function put(k, v){ if (v && !out[k]){ out[k] = v; found++; } }
     function push(k, t){ (lists[k] = lists[k] || []).push(t); }
     ls.forEach(function(raw){
@@ -816,17 +831,18 @@
           if (rest) push(cur, rest); return;
         }
       }
-      if ((m = /^educator\s*:?\s*(.*)$/i.exec(line))){ if (m[1] || !out.educator){ put("educator", m[1]); } cur = signOff ? null : cur; if (!signOff) cur = null; return; }
+      if ((m = /^educator\s*:?\s*(.*)$/i.exec(line))){ if (signOff) lastSign = "ed"; if (m[1] || !out.educator){ put("educator", m[1]); } cur = signOff ? null : cur; if (!signOff) cur = null; return; }
       if ((m = /^subject\s*:?\s*(.*)$/i.exec(line))){ put("subject", m[1]); cur = null; return; }
       if ((m = /^grade\s*:?\s*(.*)$/i.exec(line))){ put("grade", m[1].replace(/^grade\s*/i, "").trim()); cur = null; return; }
       if ((m = /^discipline\s*:?\s*(.*)$/i.exec(line))){ put("discipline", m[1]); cur = null; return; }
       if ((m = /^week\s*:?\s*(.*)$/i.exec(line))){ put("week", m[1]); cur = null; return; }
       if ((m = /^duration\s*:?\s*(.*)$/i.exec(line))){ put("duration", m[1]); cur = null; return; }
       if ((m = /^topic\s*:?\s*(.*)$/i.exec(line))){ put("topic", m[1]); cur = null; return; }
-      if ((m = /^dh\s*:?\s*(.*)$/i.exec(line))){ put("dh", m[1]); dateCount = 1; cur = null; return; }
+      if ((m = /^dh\s*:?\s*(.*)$/i.exec(line))){ put("dh", m[1]); dateCount = 1; lastSign = "dh"; cur = null; return; }
+      if ((m = /^principal\s*:?\s*(.*)$/i.exec(line)) && signOff){ put("principal", m[1]); lastSign = "pr"; cur = null; return; }
       if ((m = /^date\s*:?\s*(.*)$/i.exec(line))){
         var iso = toIso(m[1]);
-        if (!signOff) put("date", iso); else if (!out.dh && !out.refDate) put("refDate", iso); else if (out.dh || out.refDate) { if (out.dh) put("dhDate", iso); else put("refDate", iso); }
+        if (!signOff) put("date", iso); else if (lastSign === "pr") put("principalDate", iso); else if (lastSign === "dh") put("dhDate", iso); else put("refDate", iso);
         cur = null; return;
       }
       if (/^sign\s*:?\s*$/i.test(line)){ cur = null; return; }
@@ -978,7 +994,7 @@
   });
   el.copy.addEventListener("click", function(){
     if (dirty && !window.confirm("You have unsaved changes on this plan. Copy it anyway?")) return;
-    var d = getData(); d.week = ""; d.date = ""; d.reflection = ""; d.refDate = ""; d.dhDate = "";
+    var d = getData(); d.week = ""; d.date = ""; d.reflection = ""; d.refDate = ""; d.dhDate = ""; d.principalDate = "";
     startNew(d); markDirty();
   });
   el.select.addEventListener("change", function(){
@@ -992,15 +1008,16 @@
   function showGate(html){ el.gate.innerHTML = html; el.gate.hidden = false; el.app.hidden = true; el.bar.hidden = true; }
 
   function loadRecords(){
-    var wantNew = false;
-    try{ wantNew = new URLSearchParams(location.search).get("new") === "1"; }catch(e){}
+    var wantNew = false, wantId = "";
+    try{ var qp = new URLSearchParams(location.search); wantNew = qp.get("new") === "1"; wantId = qp.get("record") || ""; }catch(e){}
     fetch(API + "/lesson-plan/draft", { credentials:"include" })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok:r.ok, j:j }; }); })
       .then(function(res){
         if (!res.ok) throw new Error((res.j && res.j.error) || "Could not load your saved plans.");
         records = Array.isArray(res.j.records) ? res.j.records : [];
         renderSelect();
-        if (records.length && !wantNew) openRecord(records[0].id); else startNew();
+        if (wantId && records.some(function(r){ return String(r.id) === wantId; })) openRecord(wantId);
+        else if (records.length && !wantNew) openRecord(records[0].id); else startNew();
         try{
           var raw = localStorage.getItem(DRAFT_KEY), dr = raw && JSON.parse(raw);
           if (dr && dr.data && (!dr.id || dr.id === currentId)){ setData(dr.data); dirty = true; setStatus("Your unsaved draft was restored. Tap Save to keep it."); }
