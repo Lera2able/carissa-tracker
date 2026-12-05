@@ -83,12 +83,14 @@ const indexPath = path.join(outDir, "index.html");
 let indexHtml = await fs.readFile(indexPath, "utf8");
 const SPIP_TAG = '<script src="./spip-button.js?v=20261127openspip"></script>';
 const MOD_TAG = '<script src="./moderation-button.js?v=20261203a"></script>';
+const DOCS_TAG = '<script src="./my-documents-button.js?v=20261205a"></script>';
 {
   const marker = indexHtml.match(/<script src="\.\/app\.js[^"]*"><\/script>/);
   if (!marker) throw new Error("app.js script tag not found in index.html");
   let inject = "";
   if (!indexHtml.includes("spip-button.js")) inject += "\n" + SPIP_TAG;
   if (!indexHtml.includes("moderation-button.js")) inject += "\n" + MOD_TAG;
+  if (!indexHtml.includes("my-documents-button.js")) inject += "\n" + DOCS_TAG;
   if (inject) {
     indexHtml = indexHtml.replace(marker[0], marker[0] + inject);
     await fs.writeFile(indexPath, indexHtml);

@@ -271,12 +271,30 @@
   <section class="card" id="sec-sign">
     <h2><span class="num">5</span> Sign-off</h2>
     <p class="sub">Type names as signatures. If a name or date is left empty it copies from the Details section automatically.</p>
+    <h3 style="margin:14px 0 6px;font-size:15px;">Pre-moderation page</h3>
     <div class="grid">
       <div><label class="lbl" for="mod_name">Name of moderator <span class="hint">(pre-moderation page)</span></label><input class="inp" id="mod_name" data-field="mod_name" placeholder="Moderator name"/></div>
       <div><label class="lbl" for="mod_date">Moderator date</label><input class="inp" id="mod_date" data-field="mod_date" data-date="1" type="date"/></div>
       <div><label class="lbl" for="mod_sig">Moderator signature <span class="hint">(type name)</span></label><input class="inp" id="mod_sig" data-field="mod_sig" placeholder="Type full name"/></div>
+    </div>
+    <h3 style="margin:18px 0 6px;font-size:15px;">Post-moderation page</h3>
+    <div class="grid">
       <div><label class="lbl" for="dh_name">DH name <span class="hint">(post-moderation page)</span></label><input class="inp" id="dh_name" data-field="dh_name" placeholder="DH name"/></div>
       <div><label class="lbl" for="dh_date">DH date</label><input class="inp" id="dh_date" data-field="dh_date" data-date="1" type="date"/></div>
+    </div>
+    <h3 style="margin:18px 0 2px;font-size:15px;">End of the document, in signing order</h3>
+    <p class="sub" style="margin-top:0;">The Educator signs first, then the DH, and the Principal signs last. Leave a date empty if you will write it by hand on the printed copy.</p>
+    <div class="grid">
+      <div><label class="lbl" for="end_educator">1. Educator</label><input class="inp" id="end_educator" data-field="end_educator" placeholder="Educator name (copies from Details)"/></div>
+      <div><label class="lbl" for="end_educator_date">Educator date</label><input class="inp" id="end_educator_date" data-field="end_educator_date" data-date="1" type="date"/></div>
+    </div>
+    <div class="grid" style="margin-top:10px;">
+      <div><label class="lbl" for="end_dh">2. DH</label><input class="inp" id="end_dh" data-field="end_dh" placeholder="DH name (copies from the DH above)"/></div>
+      <div><label class="lbl" for="end_dh_date">DH date</label><input class="inp" id="end_dh_date" data-field="end_dh_date" data-date="1" type="date"/></div>
+    </div>
+    <div class="grid" style="margin-top:10px;">
+      <div><label class="lbl" for="end_principal">3. Principal</label><input class="inp" id="end_principal" data-field="end_principal" placeholder="Principal name"/></div>
+      <div><label class="lbl" for="end_principal_date">Principal date</label><input class="inp" id="end_principal_date" data-field="end_principal_date" data-date="1" type="date"/></div>
     </div>
   </section>
 
@@ -548,12 +566,16 @@
     if (!values.mod_date) values.mod_date = values.date;
     if (!values.dh_name) values.dh_name = values.dh;
     if (!values.dh_date) values.dh_date = values.date;
+    if (!values.end_educator) values.end_educator = values.educator;
+    if (!values.end_dh) values.end_dh = values.dh_name || values.dh;
+    if (!values.end_principal) values.end_principal = "Ms V. Sibande";
     return values;
   }
   function allFieldNames(){
     var names = ["educator","subject","grade","date",
       "p_educator","p_subject","p_grade","p_date",
-      "mod_name","mod_date","mod_sig","dh_name","dh_date","item_comments"];
+      "mod_name","mod_date","mod_sig","dh_name","dh_date","item_comments",
+      "end_educator","end_educator_date","end_dh","end_dh_date","end_principal","end_principal_date"];
     var i, q, r;
     var preKeys = ["a1","a2","b1","c1","d1","d2","d3","e1","f1","f2","g1","h1"];
     preKeys.forEach(function(k){ names.push("pre_" + k + "_yesno", "pre_" + k + "_remarks"); });
@@ -939,6 +961,16 @@
     });
     y -= 8;
     drawRow(MX, [95, CW - 95], [C("Comments", { bold: true, fill: LIGHT }), C(v.item_comments)], { size: 9.5, minH: 130 });
+
+    /* ---- Final sign-off: Educator, then DH, Principal last ---- */
+    ensure(130); y -= 18;
+    page.drawText("SIGN-OFF", { x: MX, y: y - 11, size: 11, font: bold, color: TEAL });
+    y -= 26;
+    fieldLine([["EDUCATOR:", v.end_educator, 120], ["Signature:", "", 100], ["Date:", v.end_educator_date, 62]], 10);
+    y -= 8;
+    fieldLine([["DH:", v.end_dh, 120], ["Signature:", "", 100], ["Date:", v.end_dh_date, 62]], 10);
+    y -= 8;
+    fieldLine([["PRINCIPAL:", v.end_principal, 120], ["Signature:", "", 100], ["Date:", v.end_principal_date, 62]], 10);
 
     var vals = rawValues();
     try{

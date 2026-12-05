@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>My Saved Documents — Carissa Primary School</title>
+<meta name="description" content="One folder with every saved SPIP, pre and post moderation form and lesson plan. Open any of them to edit, or start a new one."/>
+<style>
+  :root{
+    --bg:#f0f2ff; --card:#ffffff; --ink:#1f2937; --ink-soft:#475569; --ink-faint:#64748b;
+    --brand:#4f46e5; --brand-dark:#4338ca; --brand-soft:#eef2ff; --brand-border:#c7d2fe;
+    --line:#e2e8f0; --err:#b91c1c; --radius:15px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;font-size:16px;line-height:1.6;}
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 80px;}
+  header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border-radius:var(--radius);box-shadow:0 10px 30px rgba(15,23,42,.10);padding:20px 24px;margin-bottom:18px;}
+  header.top img{width:58px;height:58px;object-fit:contain;flex:none;}
+  header.top .titles{flex:1;min-width:220px;}
+  header.top h1{margin:0;font-size:22px;color:var(--brand-dark);}
+  header.top p{margin:2px 0 0;font-size:13.5px;color:var(--ink-faint);}
+  a.back{font-size:13px;font-weight:700;color:var(--brand-dark);text-decoration:none;background:var(--brand-soft);border:1px solid var(--brand-border);border-radius:999px;padding:8px 14px;white-space:nowrap;}
+  .panel{background:var(--card);border-radius:var(--radius);box-shadow:0 10px 30px rgba(15,23,42,.08);padding:20px 24px;margin-bottom:18px;}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .tools input{flex:1;min-width:200px;padding:11px 12px;border:2px solid #d5dbe7;border-radius:8px;font-size:15px;font-family:inherit;outline:none;}
+  .tools input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(79,70,229,.15);}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .chip{font:inherit;font-size:13px;font-weight:700;color:var(--brand-dark);background:#fff;border:1px solid var(--brand-border);border-radius:999px;padding:7px 14px;cursor:pointer;}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .newrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .btn{display:inline-block;font:inherit;font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:9px;border:1px solid var(--brand);background:var(--brand);color:#fff;text-decoration:none;cursor:pointer;}
+  .btn.ghost{background:#fff;color:var(--brand-dark);border-color:var(--brand-border);}
+  .btn.danger{background:#fff;color:var(--err);border-color:#fecaca;}
+  .btn:focus-visible,.chip:focus-visible,a.back:focus-visible{outline:3px solid var(--brand-border);outline-offset:2px;}
+  h2.grp{margin:22px 0 10px;font-size:15px;letter-spacing:.03em;color:var(--brand-dark);}
+  .doc{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#f8fafc;}
+  .doc .info{min-width:0;flex:1 1 260px;}
+  .doc .t{font-weight:700;font-size:15px;color:var(--ink);overflow-wrap:anywhere;}
+  .doc .m{font-size:13px;color:var(--ink-faint);}
+  .doc .acts{display:flex;gap:8px;flex-wrap:wrap;}
+  .badge{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.03em;border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:1px;}
+  .badge.spip{background:#e0e7ff;color:#3730a3;}
+  .badge.mod{background:#d1fae5;color:#065f46;}
+  .badge.lp{background:#fef3c7;color:#92400e;}
+  .empty{padding:22px;text-align:center;color:var(--ink-faint);font-size:14px;border:1px dashed var(--brand-border);border-radius:12px;}
+  .status{font-size:13.5px;margin-top:10px;color:var(--ink-soft);}
+  .status.err{color:var(--err);font-weight:600;}
+  .note{font-size:12.5px;color:var(--ink-faint);margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="./school-crest.png" alt="Carissa Primary School crest"/>
+    <div class="titles">
+      <h1>My Saved Documents</h1>
+      <p>Carissa Primary School · Every SPIP, moderation form and lesson plan you have saved, in one folder.</p>
+    </div>
+    <a class="back" href="./">Back to the dashboard</a>
+  </header>
+
+  <div class="panel" id="gate" hidden></div>
+
+  <div class="panel" id="main">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search by subject, grade, name or topic" aria-label="Search saved documents"/>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Show documents of type">
+      <button type="button" class="chip on" data-type="all">All</button>
+      <button type="button" class="chip" data-type="spip">SPIPs</button>
+      <button type="button" class="chip" data-type="mod">Pre &amp; Post Moderation</button>
+      <button type="button" class="chip" data-type="lp" id="lpChip">Lesson plans</button>
+    </div>
+    <div class="newrow">
+      <a class="btn ghost" href="spip.html?new=1">+ New SPIP</a>
+      <a class="btn ghost" href="pre-post-moderation.html">+ New moderation form</a>
+      <a class="btn ghost" id="newLp" href="lesson-plan.html?new=1" hidden>+ New lesson plan</a>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite">Loading your saved documents…</div>
+    <div id="list"></div>
+    <p class="note">Every document opens ready to edit. Educator, DH and Principal sign in that order on all of them.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var API = "/api";
+  var docs = [], filter = "all", loaded = { spip:false, mod:false, lp:false }, lpAllowed = false;
+  var statusEl = document.getElementById("status"), listEl = document.getElementById("list");
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+  function fmt(iso){ var d = new Date(iso); return isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined, { day:"2-digit", month:"short", year:"numeric" }); }
+  function setStatus(msg, kind){ statusEl.textContent = msg || ""; statusEl.className = "status" + (kind ? " " + kind : ""); }
+
+  var KINDS = {
+    spip: { label:"SPIP", cls:"spip", heading:"SPIPs", url:function(r){ return "spip.html?record=" + encodeURIComponent(r.id); }, api:"/spip/draft" },
+    mod:  { label:"Moderation", cls:"mod", heading:"Pre & Post Moderation forms", url:function(r){ return "pre-post-moderation.html?record=" + encodeURIComponent(r.id); }, api:"/moderation/draft" },
+    lp:   { label:"Lesson plan", cls:"lp", heading:"Lesson plans", url:function(r){ return "lesson-plan.html?record=" + encodeURIComponent(r.id); }, api:"/lesson-plan/draft" }
+  };
+
+  function toDoc(kind, r){
+    var title, meta;
+    if (kind === "spip"){
+      title = (r.subject || (r.attachment && r.attachment.name) || "Untitled SPIP") + (r.className ? " · " + r.className : "");
+      meta = (r.attachment ? "File attached · " : "") + "Updated " + fmt(r.updated_at);
+    } else if (kind === "mod"){
+      title = (r.subject || "No subject") + (r.grade ? " · Grade " + r.grade : "");
+      meta = (r.educator ? r.educator + " · " : "") + "Updated " + fmt(r.updated_at);
+    } else {
+      title = r.title || ((r.topic || "Untitled lesson plan") + (r.grade ? " · Grade " + r.grade : ""));
+      meta = (r.topic && r.title ? r.topic + " · " : "") + "Updated " + fmt(r.updated_at);
+    }
+    return { kind: kind, id: r.id, title: title, meta: meta, when: r.updated_at || "", hay: (title + " " + meta + " " + (r.educator || "") + " " + (r.topic || "")).toLowerCase() };
+  }
+
+  function render(){
+    var q = (document.getElementById("q").value || "").trim().toLowerCase();
+    var shown = docs.filter(function(d){ return (filter === "all" || d.kind === filter) && (!q || d.hay.indexOf(q) !== -1); });
+    if (!shown.length){
+      listEl.innerHTML = '<div class="empty">' + (docs.length ? "Nothing matches that search." : "No saved documents yet. Start a new one with the buttons above and press Save inside the tool.") + "</div>";
+      return;
+    }
+    var html = "";
+    ["spip", "mod", "lp"].forEach(function(k){
+      var items = shown.filter(function(d){ return d.kind === k; }).sort(function(a, b){ return String(b.when).localeCompare(String(a.when)); });
+      if (!items.length) return;
+      html += '<h2 class="grp">' + esc(KINDS[k].heading) + " (" + items.length + ")</h2>";
+      items.forEach(function(d){
+        html += '<div class="doc"><div class="info"><div class="t"><span class="badge ' + KINDS[k].cls + '">' + esc(KINDS[k].label) + "</span>" + esc(d.title) + '</div><div class="m">' + esc(d.meta) + '</div></div>' +
+          '<div class="acts"><a class="btn" href="' + KINDS[k].url(d) + '">Open &amp; edit</a>' +
+          '<button class="btn danger" type="button" data-del="' + esc(d.kind) + '" data-id="' + esc(d.id) + '">Delete</button></div></div>';
+      });
+    });
+    listEl.innerHTML = html;
+  }
+
+  function finish(){
+    if (!(loaded.spip && loaded.mod && loaded.lp)) return;
+    setStatus(docs.length ? docs.length + (docs.length === 1 ? " saved document" : " saved documents") : "");
+    render();
+  }
+
+  function load(kind){
+    return fetch(API + KINDS[kind].api, { credentials: "include" }).then(function(r){
+      if (r.status === 401){ var e = new Error("auth"); e.auth = true; throw e; }
+      if (r.status === 403 && kind === "lp"){ return { records: [] }; }
+      if (!r.ok) throw new Error("Could not load " + KINDS[kind].heading + ".");
+      if (kind === "lp") lpAllowed = true;
+      return r.json();
+    }).then(function(j){
+      (j && Array.isArray(j.records) ? j.records : []).forEach(function(r){ docs.push(toDoc(kind, r)); });
+      loaded[kind] = true; finish();
+    });
+  }
+
+  function gate(html){ var g = document.getElementById("gate"); g.innerHTML = html; g.hidden = false; document.getElementById("main").hidden = true; }
+
+  Promise.all([load("spip"), load("mod"), load("lp")]).then(function(){
+    if (lpAllowed){ document.getElementById("newLp").hidden = false; }
+    else { document.getElementById("lpChip").hidden = true; }
+  }).catch(function(e){
+    if (e && e.auth){ gate('<b>Please log in first.</b><br>Open the <a href="./">teacher dashboard</a>, log in, then come back to your saved documents.'); return; }
+    setStatus((e && e.message) || "Could not load your saved documents. Please refresh.", "err");
+  });
+
+  document.getElementById("q").addEventListener("input", render);
+  document.getElementById("chips").addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest("button[data-type]") : null; if (!b) return;
+    filter = b.getAttribute("data-type");
+    Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"), function(c){ c.classList.toggle("on", c === b); });
+    render();
+  });
+  listEl.addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest("button[data-del]") : null; if (!b) return;
+    var kind = b.getAttribute("data-del"), id = b.getAttribute("data-id");
+    if (!window.confirm("Delete this saved document? This cannot be undone.")) return;
+    b.disabled = true;
+    fetch(API + KINDS[kind].api, { method:"DELETE", credentials:"include", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ id: id }) })
+      .then(function(r){ if (!r.ok) throw new Error("Could not delete that document."); docs = docs.filter(function(d){ return !(d.kind === kind && d.id === id); }); setStatus("Deleted."); render(); })
+      .catch(function(e){ b.disabled = false; setStatus((e && e.message) || "Could not delete.", "err"); });
+  });
+})();
+</script>
+</body>
+</html>
