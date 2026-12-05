@@ -155,45 +155,8 @@ function validWhatsapp(v){
 function validEmail(v){
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function tidy(s){ return s.trim().replace(/\s+/g," "); }
-
-function randPin(){
-  return String(Math.floor(10000 + Math.random()*90000));
-}
-
-async function getAllUsedPins(){
-  try{
-    const url = SB + "/rest/v1/carissa_teacher_registrations?select=pin&pin=not.is.null&limit=5000";
-    const res = await fetch(url, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } });
-    if(!res.ok) return new Set();
-    const rows = await res.json();
-    return new Set((rows||[]).map(r=>String(r.pin||"")).filter(Boolean));
-  }catch(e){
-    return new Set();
-  }
-}
-
-async function ensureTeacherPin(email){
-  // If the teacher already has a PIN, reuse it. Otherwise generate a new unique PIN.
-  let existing = [];
-  try{
-    const q = SB + "/rest/v1/carissa_teacher_registrations?select=class_name,pin&email=eq." + encodeURIComponent(email) + "&order=created_at.desc&limit=2000";
-    const r0 = await fetch(q, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } });
-    if(r0.ok) existing = await r0.json();
-  }catch(e){}
-
-  const existingPin = (existing||[]).map(x=>String(x.pin||"").trim()).find(Boolean) || "";
-  if(existingPin) return { pin: existingPin, existing };
-
-  const used = await getAllUsedPins();
-  let pin = randPin();
-  let tries = 0;
-  while(used.has(pin) && tries < 20){
-    pin = randPin();
-    tries += 1;
-  }
-  return { pin, existing };
-}
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -220,24 +183,13 @@ form.addEventListener("submit", async (e) => {
   btn.textContent = "Submitting...";
 
   try {
-    // Ensure 1 teacher = 1 PIN (works across multiple selected classes)
-    const pinInfo = await ensureTeacherPin(email);
-    const pin = pinInfo.pin;
-    const existing = pinInfo.existing || [];
-    const existingSet = new Set((existing||[]).map(x=>x.class_name));
-
-    // Ensure any existing rows for this teacher are enabled and share the same PIN
+    // Registrations always start as PENDING: no PIN and no login until the admin approves.
+    // (We never read or change PINs or login_enabled from this public page.)
+    let existingSet = new Set();
     try{
-      await fetch(SB + "/rest/v1/carissa_teacher_registrations?email=eq." + encodeURIComponent(email), {
-        method: "PATCH",
-        headers: {
-          apikey: KEY,
-          Authorization: "Bearer " + KEY,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        },
-        body: JSON.stringify({ pin: pin, login_enabled: true, updated_at: new Date().toISOString() })
-      });
+      const q = SB + "/rest/v1/carissa_teacher_registrations?select=class_name&email=eq." + encodeURIComponent(email) + "&limit=200";
+      const r0 = await fetch(q, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } });
+      if(r0.ok){ existingSet = new Set(((await r0.json())||[]).map(x=>x.class_name)); }
     }catch(e){}
 
     for(const className of classNames){
@@ -256,8 +208,7 @@ form.addEventListener("submit", async (e) => {
           class_name: className,
           whatsapp: whatsapp,
           email: email,
-          pin: pin,
-          login_enabled: true,
+          login_enabled: false,
           updated_at: new Date().toISOString()
         })
       });
@@ -274,10 +225,10 @@ form.addEventListener("submit", async (e) => {
     document.getElementById("formView").style.display = "none";
     document.getElementById("successView").style.display = "block";
     document.getElementById("successMsg").innerHTML =
-      "Thank you, <b>" + firstName + " " + surname + "</b>.<br/>" +
-      "Your registration for <b>" + classNames.join(", ") + "</b> has been received.<br/><br/>" +
-      "You can access your login PIN here: <a href='https://tracker.carissaprimary.co.za/pins' target='_blank' rel='noreferrer'>https://tracker.carissaprimary.co.za/pins</a><br/>" +
-      "Tap your name, confirm your email address, then click your PIN to log in.";
+      "Thank you, <b>" + esc(firstName) + " " + esc(surname) + "</b>.<br/>" +
+      "Your registration for <b>" + esc(classNames.join(", ")) + "</b> has been received.<br/><br/>" +
+      "<b>Your account must be approved by the school admin before you can log in.</b> " +
+      "You will be sent your login PIN once you have been approved.";
   } catch(err) {
     showError("Could not reach the server. Please check your internet connection and try again.");
     console.error(err);

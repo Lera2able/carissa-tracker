@@ -552,6 +552,29 @@ async function readJsonBody(request) {
   }
 }
 
+// Best-effort brute-force guard for PIN guessing (per worker instance).
+const LOGIN_FAILS = new Map();
+const LOGIN_MAX_FAILS = 8;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+function loginGuardKey(request, email) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  return `${ip}|${email}`;
+}
+function loginIsBlocked(key) {
+  const now = Date.now();
+  const rec = LOGIN_FAILS.get(key);
+  if (!rec) return false;
+  if (now - rec.first > LOGIN_WINDOW_MS) { LOGIN_FAILS.delete(key); return false; }
+  return rec.count >= LOGIN_MAX_FAILS;
+}
+function loginRecordFail(key) {
+  const now = Date.now();
+  const rec = LOGIN_FAILS.get(key);
+  if (!rec || now - rec.first > LOGIN_WINDOW_MS) LOGIN_FAILS.set(key, { first: now, count: 1 });
+  else rec.count += 1;
+  if (LOGIN_FAILS.size > 5000) LOGIN_FAILS.clear();
+}
+
 async function handleTeacherLogin(request, env, corsOrigin) {
   const body = await readJsonBody(request);
   const email = String(body?.email || "").trim().toLowerCase();
@@ -560,6 +583,10 @@ async function handleTeacherLogin(request, env, corsOrigin) {
   if (!email || !pin) {
     return jsonResponse({ error: "Missing teacher email or PIN." }, 400, corsOrigin);
   }
+  const guardKey = loginGuardKey(request, email);
+  if (loginIsBlocked(guardKey)) {
+    return jsonResponse({ error: "Too many failed attempts. Please wait 15 minutes and try again." }, 429, corsOrigin);
+  }
   const rows = await supabaseGet(env, "carissa_teacher_registrations", {
     email: `ilike.${email}`,
     pin: `eq.${pin}`,
@@ -567,8 +594,10 @@ async function handleTeacherLogin(request, env, corsOrigin) {
     order: "created_at.desc",
   });
   if (!Array.isArray(rows) || !rows.length) {
+    loginRecordFail(guardKey);
     return jsonResponse({ error: "Invalid teacher login." }, 401, corsOrigin);
   }
+  LOGIN_FAILS.delete(guardKey);
   const maxAge = persist ? TEACHER_PERSIST_MAX_AGE : TEACHER_SESSION_MAX_AGE;
   const session = buildSessionPayload(sanitizeTeacherSession(rows, email), maxAge);
   const cookie = await createSessionCookie(env, COOKIE_NAMES.teacher, session, maxAge);
