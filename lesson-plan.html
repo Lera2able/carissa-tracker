@@ -382,7 +382,13 @@
     save:$("saveBtn"), nw:$("newBtn"), copy:$("copyBtn"), del:$("delBtn"), preview:$("previewBtn"),
     print:$("printBtn"), word:$("wordBtn"), previewCard:$("previewCard"), doc:$("doc") };
 
-  function setStatus(msg, kind){ el.status.textContent = msg || ""; el.status.className = "status" + (kind ? " " + kind : ""); }
+  function setStatus(msg, kind){ el.status.textContent = msg || ""; el.status.className = "status" + (kind ? " " + kind : "");
+    if (kind === "ok" && /^Saved/.test(msg || "")){
+      var t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      el.status.textContent = msg + " (" + t + ") ";
+      var a = document.createElement("a"); a.href = "my-documents.html"; a.textContent = "Open My Saved Documents folder"; a.style.fontWeight = "700";
+      el.status.appendChild(a);
+    } }
   function newId(){ try{ if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){} return "lp-" + Date.now() + "-" + Math.floor(Math.random()*1e6); }
   function formatDate(iso){ var d = new Date(iso); return isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"}); }
   function lines(text){ return String(text || "").replace(/\r/g,"").split("\n").map(function(s){ return s.replace(/^\s*(?:[-*•▪➤❖]|o\s)\s*/,"").trim(); }).filter(Boolean); }
@@ -947,7 +953,7 @@
       if (!res.ok) throw new Error((res.j && res.j.error) || "Could not save.");
       records = Array.isArray(res.j.records) ? res.j.records : records;
       currentId = id; if (seq === editSeq) markClean();
-      renderSelect(); setStatus(silent ? "Saved automatically." : "Saved.", "ok");
+      renderSelect(); setStatus(silent ? "Saved automatically to your lesson plan folder." : "Saved to your lesson plan folder.", "ok");
       if (seq !== editSeq) markDirty();
     })
     .catch(function(err){ setStatus("Not saved: " + ((err && err.message) || "please try again") + ". Your text is still on this page.", "err"); })

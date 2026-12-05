@@ -598,6 +598,12 @@
   function setStatus(msg, kind){
     statusEl.textContent = msg || "";
     statusEl.className = "status" + (kind ? " " + kind : "");
+    if (kind === "ok" && /^Saved/.test(msg || "")){
+      var t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      statusEl.textContent = msg + " (" + t + ") ";
+      var a = document.createElement("a"); a.href = "my-documents.html"; a.textContent = "Open My Saved Documents folder"; a.style.fontWeight = "700";
+      statusEl.appendChild(a);
+    }
   }
 
   downloadBtn.addEventListener("click", function(){
@@ -738,7 +744,7 @@
         if (x.status === 401){ signedIn = false; renderRecords(); throw new Error("Please log in on the teacher dashboard to save."); }
         if (!x.ok) throw new Error((x.j && x.j.error) || "Could not save.");
         currentId = x.j.record.id; records = x.j.records || records; renderRecords();
-        if (!quiet) setStatus("Saved to your folder.", "ok");
+        if (!quiet) setStatus("Saved to your moderation folder.", "ok");
       }).catch(function(e){ setStatus((e && e.message) || "Could not save.", "err"); });
   }
   function queueServerSave(){

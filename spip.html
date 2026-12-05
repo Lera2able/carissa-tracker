@@ -2594,6 +2594,12 @@
   function setStatus(msg, kind){
     statusEl.textContent = msg || "";
     statusEl.className = "status" + (kind ? " " + kind : "");
+    if (kind === "ok" && /^Saved/.test(msg || "")){
+      var t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      statusEl.textContent = msg + " (" + t + ") ";
+      var a = document.createElement("a"); a.href = "my-documents.html"; a.textContent = "Open My Saved Documents folder"; a.style.fontWeight = "700";
+      statusEl.appendChild(a);
+    }
   }
 
   function wrapPdfText(text, font, size, maxWidth){
