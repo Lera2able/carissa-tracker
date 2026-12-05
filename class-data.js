@@ -1,409 +1,10 @@
 window.CLASS_DATA = {
-  "Grade R Seashell": [
-    {
-      "number": 1,
-      "surname": "CHANAKILA",
-      "firstname": "David"
-    },
-    {
-      "number": 2,
-      "surname": "GAMEDE",
-      "firstname": "Melokuhle"
-    },
-    {
-      "number": 3,
-      "surname": "HELISO",
-      "firstname": "Zetseal"
-    },
-    {
-      "number": 4,
-      "surname": "HLATSHWAYO",
-      "firstname": "Mrishan"
-    },
-    {
-      "number": 5,
-      "surname": "KHUMALO",
-      "firstname": "Njabulo"
-    },
-    {
-      "number": 6,
-      "surname": "KGAWANE",
-      "firstname": "Ziphozonke"
-    },
-    {
-      "number": 7,
-      "surname": "MAHLANGU",
-      "firstname": "Nhlosokuhle"
-    },
-    {
-      "number": 8,
-      "surname": "MAHLOBO",
-      "firstname": "Melokuhle"
-    },
-    {
-      "number": 9,
-      "surname": "MAHLOBO",
-      "firstname": "Siyabonga"
-    },
-    {
-      "number": 10,
-      "surname": "MANGANI",
-      "firstname": "Takunda"
-    },
-    {
-      "number": 11,
-      "surname": "MASHABELA",
-      "firstname": "Omolebmo"
-    },
-    {
-      "number": 12,
-      "surname": "MATIKINYE",
-      "firstname": "Hobab"
-    },
-    {
-      "number": 13,
-      "surname": "MBUYANE",
-      "firstname": "Ayabonga"
-    },
-    {
-      "number": 14,
-      "surname": "MDLULI",
-      "firstname": "Jane"
-    },
-    {
-      "number": 15,
-      "surname": "MODISAKENG",
-      "firstname": "David"
-    },
-    {
-      "number": 16,
-      "surname": "MOKOENA",
-      "firstname": "Mcebisi"
-    },
-    {
-      "number": 17,
-      "surname": "MOKOENA",
-      "firstname": "Langelihle"
-    },
-    {
-      "number": 18,
-      "surname": "RAMPEDI",
-      "firstname": "Lerumo"
-    },
-    {
-      "number": 19,
-      "surname": "TINORWIRASHE",
-      "firstname": "Justin"
-    },
-    {
-      "number": 20,
-      "surname": "KHAGAYI",
-      "firstname": "Ndalwenhle"
-    },
-    {
-      "number": 21,
-      "surname": "MAKUA",
-      "firstname": "Naledi"
-    },
-    {
-      "number": 22,
-      "surname": "MAKUNA",
-      "firstname": "Buntle"
-    },
-    {
-      "number": 23,
-      "surname": "MAREYA",
-      "firstname": "Kimberly"
-    },
-    {
-      "number": 24,
-      "surname": "MASANGO",
-      "firstname": "Mnqobi"
-    },
-    {
-      "number": 25,
-      "surname": "MASETE",
-      "firstname": "Nomthandazo"
-    },
-    {
-      "number": 26,
-      "surname": "MASHABATHAKGA",
-      "firstname": "Olive"
-    },
-    {
-      "number": 27,
-      "surname": "MASHILE",
-      "firstname": "Princess"
-    },
-    {
-      "number": 28,
-      "surname": "MASHILO",
-      "firstname": "Bontle"
-    },
-    {
-      "number": 29,
-      "surname": "MATSEBE",
-      "firstname": "Liyema"
-    },
-    {
-      "number": 30,
-      "surname": "MATSHIANA",
-      "firstname": "Noxolo"
-    },
-    {
-      "number": 31,
-      "surname": "MBAMBO",
-      "firstname": "Hlelolwenkosi"
-    },
-    {
-      "number": 32,
-      "surname": "MODISAKENG",
-      "firstname": "Grace"
-    },
-    {
-      "number": 33,
-      "surname": "MONYELA",
-      "firstname": "Shiko"
-    },
-    {
-      "number": 34,
-      "surname": "MOYO",
-      "firstname": "Kaboentle"
-    },
-    {
-      "number": 35,
-      "surname": "NHLEKO",
-      "firstname": "Amahle"
-    },
-    {
-      "number": 36,
-      "surname": "SHABANGU",
-      "firstname": "Simelokuhle"
-    },
-    {
-      "number": 37,
-      "surname": "SILINDA",
-      "firstname": "Hlelokuhle"
-    },
-    {
-      "number": 38,
-      "surname": "TEGENYE",
-      "firstname": "Tsion"
-    },
-    {
-      "number": 39,
-      "surname": "TSHABALALA",
-      "firstname": "Siyabonga"
-    },
-    {
-      "number": 40,
-      "surname": "MOTAUNG",
-      "firstname": "Libby"
-    }
-  ],
-  "Grade R Starfish": [
-    {
-      "number": 1,
-      "surname": "ABOSE",
-      "firstname": "Fires"
-    },
-    {
-      "number": 2,
-      "surname": "ABZA",
-      "firstname": "Menia"
-    },
-    {
-      "number": 3,
-      "surname": "BILA",
-      "firstname": "Rifumo"
-    },
-    {
-      "number": 4,
-      "surname": "CHILOANE",
-      "firstname": "Alwande"
-    },
-    {
-      "number": 5,
-      "surname": "CHIRINGA",
-      "firstname": "Kayden"
-    },
-    {
-      "number": 6,
-      "surname": "CHIRINGA",
-      "firstname": "Kaylea"
-    },
-    {
-      "number": 7,
-      "surname": "GORO",
-      "firstname": "Mufaro"
-    },
-    {
-      "number": 8,
-      "surname": "HASSEN",
-      "firstname": "Sade"
-    },
-    {
-      "number": 9,
-      "surname": "HLOPE",
-      "firstname": "Lwandle"
-    },
-    {
-      "number": 10,
-      "surname": "JOLAOSO",
-      "firstname": "Judah"
-    },
-    {
-      "number": 11,
-      "surname": "KENNY",
-      "firstname": "Wenzokuhle"
-    },
-    {
-      "number": 12,
-      "surname": "KHOLOPHA",
-      "firstname": "Rofhiwa"
-    },
-    {
-      "number": 13,
-      "surname": "LIYANE",
-      "firstname": "Kamogelo"
-    },
-    {
-      "number": 14,
-      "surname": "MADONSELA",
-      "firstname": "Sphesihle"
-    },
-    {
-      "number": 15,
-      "surname": "MAEPA",
-      "firstname": "Oratile"
-    },
-    {
-      "number": 16,
-      "surname": "MAHLANGU",
-      "firstname": "Alakhe"
-    },
-    {
-      "number": 17,
-      "surname": "MATLATJI",
-      "firstname": "Lethabo"
-    },
-    {
-      "number": 18,
-      "surname": "MAWELA",
-      "firstname": "Kagiso"
-    },
-    {
-      "number": 19,
-      "surname": "MLAMBO",
-      "firstname": "Siphesihle"
-    },
-    {
-      "number": 20,
-      "surname": "MNISI",
-      "firstname": "Jivanté"
-    },
-    {
-      "number": 21,
-      "surname": "MNISI",
-      "firstname": "Nhlakanipho"
-    },
-    {
-      "number": 22,
-      "surname": "MOKABANE",
-      "firstname": "Bophelo"
-    },
-    {
-      "number": 23,
-      "surname": "MULANGA",
-      "firstname": "Shadia"
-    },
-    {
-      "number": 24,
-      "surname": "NDINISA",
-      "firstname": "Kamvelihle"
-    },
-    {
-      "number": 25,
-      "surname": "NKONDE",
-      "firstname": "Siyabulela"
-    },
-    {
-      "number": 26,
-      "surname": "NKOSI",
-      "firstname": "Alibongwe"
-    },
-    {
-      "number": 27,
-      "surname": "NTSHAGASE",
-      "firstname": "Nyasha"
-    },
-    {
-      "number": 28,
-      "surname": "NYALISA",
-      "firstname": "Mvemba"
-    },
-    {
-      "number": 29,
-      "surname": "NZIMANDE",
-      "firstname": "Nondumiso"
-    },
-    {
-      "number": 30,
-      "surname": "OLUBIYI",
-      "firstname": "Fininfoluwa"
-    },
-    {
-      "number": 31,
-      "surname": "PHAKANE",
-      "firstname": "Tshegofatso"
-    },
-    {
-      "number": 32,
-      "surname": "PHATLANE",
-      "firstname": "Mothekgi"
-    },
-    {
-      "number": 33,
-      "surname": "SAYED",
-      "firstname": "Nedia"
-    },
-    {
-      "number": 34,
-      "surname": "SEKGOBELA",
-      "firstname": "Thabiso"
-    },
-    {
-      "number": 35,
-      "surname": "SELEPE",
-      "firstname": "Takatso"
-    },
-    {
-      "number": 36,
-      "surname": "SILUMSA",
-      "firstname": "Amlonde"
-    },
-    {
-      "number": 37,
-      "surname": "SITHOLE",
-      "firstname": "Akani"
-    },
-    {
-      "number": 38,
-      "surname": "SKOSANA",
-      "firstname": "Leano"
-    },
-    {
-      "number": 39,
-      "surname": "SKOSANA",
-      "firstname": "Zanokuhle"
-    },
-    {
-      "number": 40,
-      "surname": "XABA",
-      "firstname": "Melokuhle"
-    }
-  ],
-  "Grade 1.1": [
+  "Grade R Seashell": [],
+  "Grade R Starfish": [],
+  "Grade 1.1": [],
+  "Grade 1.2": [],
+  "Grade 1.3": [],
+  "Grade 2.1": [
     {
       "number": 1,
       "surname": "ABUKAR +",
@@ -430,139 +31,144 @@ window.CLASS_DATA = {
       "firstname": "Liam"
     },
     {
-      "number": 7,
+      "number": 6,
       "surname": "DAYIMANE +",
       "firstname": "Motheo Nala"
     },
     {
-      "number": 8,
+      "number": 7,
       "surname": "DLAMINI +",
       "firstname": "Minenhle Sinenhlanhla"
     },
     {
-      "number": 9,
+      "number": 8,
       "surname": "EROMA +",
       "firstname": "Shalom"
     },
     {
-      "number": 10,
+      "number": 9,
       "surname": "GOWERO +",
       "firstname": "Micah Kyle"
     },
     {
-      "number": 11,
+      "number": 10,
       "surname": "GOZO",
       "firstname": "Naishe Constance"
     },
     {
-      "number": 12,
+      "number": 11,
       "surname": "GUMBI",
       "firstname": "Lukhona Nhlamulo"
     },
     {
-      "number": 13,
+      "number": 12,
       "surname": "HASSEN +",
       "firstname": "Abuzer"
     },
     {
-      "number": 14,
+      "number": 13,
       "surname": "HLATSHWAYO",
       "firstname": "Elihle Azande"
     },
     {
-      "number": 15,
+      "number": 14,
       "surname": "HLATSHWAYO +",
       "firstname": "Melokuhle Imaani"
     },
     {
-      "number": 16,
+      "number": 15,
       "surname": "HLUNGWANE",
       "firstname": "Nyandza Shammah"
     },
     {
-      "number": 17,
+      "number": 16,
       "surname": "JACKSON",
       "firstname": "Nate"
     },
     {
-      "number": 18,
+      "number": 17,
       "surname": "JIYANE +",
       "firstname": "Theodore Jiyane"
     },
     {
-      "number": 19,
+      "number": 18,
       "surname": "KHOZA",
       "firstname": "Ndalwenhle Lukhona"
     },
     {
-      "number": 20,
+      "number": 19,
       "surname": "KOMANE +",
       "firstname": "Lindokuhle Thekgo D."
     },
     {
-      "number": 21,
+      "number": 20,
       "surname": "LEBOTSA",
       "firstname": "Dimpho"
     },
     {
-      "number": 22,
+      "number": 21,
       "surname": "LEKALAKALA +",
       "firstname": "Reoobametse Nathan"
     },
     {
-      "number": 23,
+      "number": 22,
       "surname": "MABENA",
       "firstname": "Ndumiso Mpendulo"
     },
     {
-      "number": 24,
+      "number": 23,
       "surname": "MAEKO",
       "firstname": "Arabile Omphile"
     },
     {
-      "number": 25,
+      "number": 24,
       "surname": "MAHLANGU",
       "firstname": "Kwandokuhle N. S."
     },
     {
-      "number": 26,
+      "number": 25,
       "surname": "MAKINTA",
       "firstname": "Jeff Sipho"
     },
     {
-      "number": 27,
+      "number": 26,
       "surname": "MAKOMA",
       "firstname": "Bohlale Ofentse"
     },
     {
-      "number": 28,
+      "number": 27,
       "surname": "MALAPANE +",
       "firstname": "Kyle Tshiamo"
     },
     {
-      "number": 29,
+      "number": 28,
       "surname": "MALEFAHLO",
       "firstname": "Heavenly Makgotso Z."
     },
     {
-      "number": 30,
+      "number": 29,
       "surname": "MBUYANE",
       "firstname": "Langelihle Tahani"
     },
     {
-      "number": 31,
+      "number": 30,
       "surname": "MKHWANAZI",
       "firstname": "Samukelo Prosperity"
     },
     {
-      "number": 32,
+      "number": 31,
       "surname": "MURONGA +",
       "firstname": "Lufuno Laurence Junior"
     },
     {
-      "number": 33,
+      "number": 32,
       "surname": "NHEYA +",
       "firstname": "Anashe Chloe"
+    },
+    {
+      "number": 33,
+      "surname": "NKOSI",
+      "firstname": "Alondwe Iminathi S"
     },
     {
       "number": 34,
@@ -571,56 +177,51 @@ window.CLASS_DATA = {
     },
     {
       "number": 35,
-      "surname": "NKOSI",
-      "firstname": "Alondwe Iminathi S"
-    },
-    {
-      "number": 36,
       "surname": "NKOSI +",
       "firstname": "Melokuhle Buhlebetu"
     },
     {
-      "number": 37,
+      "number": 36,
       "surname": "RAKOLOLO",
       "firstname": "Atlegang Kobela"
     },
     {
-      "number": 38,
+      "number": 37,
       "surname": "RATAU",
       "firstname": "Selepe Thatego"
     },
     {
-      "number": 39,
+      "number": 38,
       "surname": "SHIVITI",
       "firstname": "Nkoka Rodgers"
     },
     {
-      "number": 40,
+      "number": 39,
       "surname": "SHONGWE +",
       "firstname": "Thandoluhle Dominion"
     },
     {
-      "number": 41,
+      "number": 40,
       "surname": "SKOSANA",
       "firstname": "Nkazimulo Comfort"
     },
     {
-      "number": 42,
+      "number": 41,
       "surname": "TAU",
       "firstname": "Ellon Kamogelo"
     },
     {
-      "number": 43,
+      "number": 42,
       "surname": "TIGEBU",
       "firstname": "Betelem Tigabu"
     },
     {
-      "number": 44,
+      "number": 43,
       "surname": "TLALI",
       "firstname": "Arabile Simthandile L"
     }
   ],
-  "Grade 1.2": [
+  "Grade 2.2": [
     {
       "number": 1,
       "surname": "ABZA +",
@@ -652,6 +253,11 @@ window.CLASS_DATA = {
       "firstname": "Zobuhle Angela"
     },
     {
+      "number": 7,
+      "surname": "JOFE",
+      "firstname": "Shalom"
+    },
+    {
       "number": 8,
       "surname": "KABASELE +",
       "firstname": "Rennee Antionette"
@@ -672,6 +278,11 @@ window.CLASS_DATA = {
       "firstname": "Siphokazi Emihle"
     },
     {
+      "number": 12,
+      "surname": "KUFAKUNESU",
+      "firstname": "Mcdaniel Isheanesu"
+    },
+    {
       "number": 13,
       "surname": "MAGUBANE +",
       "firstname": "Banele Thato"
@@ -683,116 +294,121 @@ window.CLASS_DATA = {
     },
     {
       "number": 15,
+      "surname": "MAKINE+",
+      "firstname": "Onthabetswe"
+    },
+    {
+      "number": 16,
       "surname": "MAKOFANE +",
       "firstname": "Ndaloyethu Mia"
     },
     {
-      "number": 16,
+      "number": 17,
       "surname": "MAQOKOLO",
       "firstname": "Asithandile Qhawekazi"
     },
     {
-      "number": 17,
+      "number": 18,
       "surname": "MARAKALLA +",
       "firstname": "Lethabo Blessing"
     },
     {
-      "number": 18,
+      "number": 19,
       "surname": "MASILELA +",
       "firstname": "Iminathi Thandolwethu S"
     },
     {
-      "number": 19,
+      "number": 20,
       "surname": "MATHIBE",
       "firstname": "Boitshepo Hildah"
     },
     {
-      "number": 20,
+      "number": 21,
       "surname": "MGIDI +",
       "firstname": "Banele Patrick"
     },
     {
-      "number": 21,
+      "number": 22,
       "surname": "MKHONDO",
       "firstname": "Teboho Quiton"
     },
     {
-      "number": 22,
+      "number": 23,
       "surname": "MOFOKENG +",
       "firstname": "Thembinkosi Christopher"
     },
     {
-      "number": 23,
+      "number": 24,
       "surname": "MOGOTO",
       "firstname": "Bohlale"
     },
     {
-      "number": 24,
+      "number": 25,
       "surname": "MOKWANA +",
       "firstname": "Bohlale Fortune"
     },
     {
-      "number": 25,
+      "number": 26,
       "surname": "MOLOI",
       "firstname": "Naledi Ziyanda Queen"
     },
     {
-      "number": 26,
+      "number": 27,
       "surname": "MONARENG +",
       "firstname": "Sphamandla Harrison"
     },
     {
-      "number": 27,
+      "number": 28,
       "surname": "MOTSWENI",
       "firstname": "Khwezi Tasha Wendy"
     },
     {
-      "number": 28,
+      "number": 29,
       "surname": "MTSWENI",
       "firstname": "Njabulo Mohau"
     },
     {
-      "number": 29,
+      "number": 30,
       "surname": "MUKWEVHO +",
       "firstname": "Andisani Hulisani"
     },
     {
-      "number": 30,
+      "number": 31,
       "surname": "NKGADIMA +",
       "firstname": "Tshiamo"
     },
     {
-      "number": 31,
+      "number": 32,
       "surname": "NKGUDI",
       "firstname": "Tshegofatso Matibela"
     },
     {
-      "number": 32,
+      "number": 33,
       "surname": "NKOSI",
       "firstname": "Samkelo Simthandile R."
     },
     {
-      "number": 33,
+      "number": 34,
       "surname": "NTIMBA",
       "firstname": "Bianca Philasande K."
     },
     {
-      "number": 34,
+      "number": 35,
       "surname": "NUKERI +",
       "firstname": "Nicolas"
     },
     {
-      "number": 35,
+      "number": 36,
       "surname": "NYATHIKAZI +",
       "firstname": "Adian Nkgapi"
     },
     {
-      "number": 36,
+      "number": 37,
       "surname": "OSOBOW +",
       "firstname": "Abdi"
     },
     {
-      "number": 37,
+      "number": 38,
       "surname": "RABANYE",
       "firstname": "Oarabile"
     },
@@ -820,24 +436,14 @@ window.CLASS_DATA = {
       "number": 43,
       "surname": "WOSORO +",
       "firstname": "Israiel"
-    },
-    {
-      "number": 44,
-      "surname": "JOFE",
-      "firstname": "Shalom"
-    },
-    {
-      "number": 45,
-      "surname": "KUFAKUNESU",
-      "firstname": "Mcdaniel Isheanesu"
-    },
-    {
-      "number": 46,
-      "surname": "MAKINE+",
-      "firstname": "Onthabetswe"
     }
   ],
-  "Grade 1.3": [
+  "Grade 2.3": [
+    {
+      "number": 1,
+      "surname": "ABIRE",
+      "firstname": "Afjremi Abraham"
+    },
     {
       "number": 2,
       "surname": "AYENO +",
@@ -1042,14 +648,9 @@ window.CLASS_DATA = {
       "number": 42,
       "surname": "ZOLA",
       "firstname": "Kabasele Christian"
-    },
-    {
-      "number": 43,
-      "surname": "ABIRE",
-      "firstname": "Afjremi Abraham"
     }
   ],
-  "Grade 2.1": [
+  "Grade 3.1": [
     {
       "number": 1,
       "surname": "ABERA",
@@ -1223,12 +824,12 @@ window.CLASS_DATA = {
     {
       "number": 35,
       "surname": "NKOSI",
-      "firstname": "Thoba Andre"
+      "firstname": "Mpilenhle Nkazimulo Siyakha"
     },
     {
       "number": 36,
       "surname": "NKOSI",
-      "firstname": "Mpilenhle Nkazimulo Siyakha"
+      "firstname": "Thoba Andre"
     },
     {
       "number": 37,
@@ -1271,7 +872,7 @@ window.CLASS_DATA = {
       "firstname": "Difati Kgosi Phetolo"
     }
   ],
-  "Grade 2.2": [
+  "Grade 3.2": [
     {
       "number": 1,
       "surname": "ABOSE",
@@ -1303,177 +904,177 @@ window.CLASS_DATA = {
       "firstname": "Mpilwenhle Ndaloyenkosi"
     },
     {
-      "number": 9,
+      "number": 7,
       "surname": "LELAGO",
       "firstname": "Abiser Tadelle"
     },
     {
-      "number": 10,
+      "number": 8,
       "surname": "MABOI",
       "firstname": "Hope Thabiso"
     },
     {
-      "number": 11,
+      "number": 9,
       "surname": "MADONSELA",
       "firstname": "Sinenjabulo E."
     },
     {
-      "number": 12,
+      "number": 10,
       "surname": "MADUMA #",
       "firstname": "Ndalwenhle"
     },
     {
-      "number": 13,
+      "number": 11,
       "surname": "MADYIBI",
       "firstname": "Isiphile Okuhle Konke"
     },
     {
-      "number": 14,
+      "number": 12,
       "surname": "MAKISO",
       "firstname": "Meron"
     },
     {
-      "number": 15,
+      "number": 13,
       "surname": "MAKOMBO",
       "firstname": "Kabasele Mbombo Luna"
     },
     {
-      "number": 16,
+      "number": 14,
       "surname": "MAMPURU",
       "firstname": "Sbabatso M.A."
     },
     {
-      "number": 17,
+      "number": 15,
       "surname": "MAPAMELA",
       "firstname": "Olothando Mbini"
     },
     {
-      "number": 18,
+      "number": 16,
       "surname": "MARARA",
       "firstname": "Jayceon"
     },
     {
-      "number": 19,
+      "number": 17,
       "surname": "MASEKO",
       "firstname": "Nkosingphile Kariso"
     },
     {
-      "number": 20,
+      "number": 18,
       "surname": "MASINA",
       "firstname": "Sibongokuhle Nkanyezi"
     },
     {
-      "number": 21,
+      "number": 19,
       "surname": "MBUYI",
       "firstname": "Emrid Miracle"
     },
     {
-      "number": 22,
+      "number": 20,
       "surname": "MGAYI",
       "firstname": "Ernest Junior"
     },
     {
-      "number": 23,
+      "number": 21,
       "surname": "MMADI",
       "firstname": "Bokamoso"
     },
     {
-      "number": 24,
+      "number": 22,
       "surname": "MNGOMEZULU",
       "firstname": "Motheo Mvikeli"
     },
     {
-      "number": 25,
-      "surname": "MNISI",
-      "firstname": "Scelokuhle Tisetso"
-    },
-    {
-      "number": 26,
+      "number": 23,
       "surname": "MNISI",
       "firstname": "Phelokazi"
     },
     {
-      "number": 27,
+      "number": 24,
+      "surname": "MNISI",
+      "firstname": "Scelokuhle Tisetso"
+    },
+    {
+      "number": 25,
       "surname": "MSANE",
       "firstname": "Ziyanda"
     },
     {
-      "number": 28,
+      "number": 26,
       "surname": "MTHETHWA",
       "firstname": "Lubanzi Lwandile"
     },
     {
-      "number": 29,
+      "number": 27,
       "surname": "MTSUKI",
       "firstname": "Kasia Chisom A."
     },
     {
-      "number": 30,
+      "number": 28,
       "surname": "MTSWENI",
       "firstname": "Mnqobi Mpumelelo"
     },
     {
-      "number": 31,
+      "number": 29,
       "surname": "MTSWENI",
       "firstname": "Naledi Maria"
     },
     {
-      "number": 33,
+      "number": 30,
       "surname": "NGOEPE +",
       "firstname": "Boikgantsho Molatelo"
     },
     {
-      "number": 34,
+      "number": 31,
       "surname": "NGWATO",
       "firstname": "Bonolo Sophy"
     },
     {
-      "number": 35,
+      "number": 32,
       "surname": "NKAMBULE",
       "firstname": "Melokuhle Zanokhanyo"
     },
     {
-      "number": 36,
+      "number": 33,
       "surname": "NKOSI",
       "firstname": "Ntokozo Keisha"
     },
     {
-      "number": 37,
+      "number": 34,
       "surname": "NXUMALO",
       "firstname": "Malibongwe Philani"
     },
     {
-      "number": 39,
+      "number": 35,
       "surname": "SEERANE",
       "firstname": "Bohlale Rorisang"
     },
     {
-      "number": 40,
+      "number": 36,
       "surname": "SEKGOBELA",
       "firstname": "Kagiso"
     },
     {
-      "number": 41,
+      "number": 37,
       "surname": "SIBANDE",
       "firstname": "Zanokuhle"
     },
     {
-      "number": 42,
+      "number": 38,
       "surname": "SKOSANA",
       "firstname": "Pillasande Cyril"
     },
     {
-      "number": 43,
+      "number": 39,
       "surname": "TAU",
       "firstname": "Hlelolwakhe Jayden"
     },
     {
-      "number": 44,
+      "number": 40,
       "surname": "ZWANE",
       "firstname": "Pholosho Clinton"
     }
   ],
-  "Grade 2.3": [
+  "Grade 3.3": [
     {
       "number": 1,
       "surname": "BUTUMBI",
@@ -1680,12 +1281,12 @@ window.CLASS_DATA = {
       "firstname": "Londiwe"
     },
     {
-      "number": 43,
+      "number": 42,
       "surname": "ZITHA",
       "firstname": "Diamond Tshilenge Mercie"
     }
   ],
-  "Grade 3.1": [
+  "Grade 4.1": [
     {
       "number": 1,
       "surname": "ABEBE +",
@@ -1732,6 +1333,11 @@ window.CLASS_DATA = {
       "firstname": "Kamogelo Makate Bella"
     },
     {
+      "number": 10,
+      "surname": "LINGWATI",
+      "firstname": "Nkululeko Nkosingiphile Thokozile"
+    },
+    {
       "number": 11,
       "surname": "LUBISI",
       "firstname": "Pride Mvelo"
@@ -1744,17 +1350,22 @@ window.CLASS_DATA = {
     {
       "number": 13,
       "surname": "MAHLANGU",
-      "firstname": "Sinothile"
+      "firstname": "Bayanda"
     },
     {
       "number": 14,
       "surname": "MAHLANGU",
-      "firstname": "Bayanda"
+      "firstname": "Sinothile"
     },
     {
       "number": 15,
       "surname": "MAKUBU",
       "firstname": "Mpendulo Prince"
+    },
+    {
+      "number": 16,
+      "surname": "MANJENGWA",
+      "firstname": "Tinotenda"
     },
     {
       "number": 17,
@@ -1815,6 +1426,11 @@ window.CLASS_DATA = {
       "number": 28,
       "surname": "MOULID",
       "firstname": "Nasra"
+    },
+    {
+      "number": 29,
+      "surname": "MTHUNZI",
+      "firstname": "Lethabo"
     },
     {
       "number": 30,
@@ -1885,24 +1501,9 @@ window.CLASS_DATA = {
       "number": 43,
       "surname": "TSHELA",
       "firstname": "Masedi"
-    },
-    {
-      "number": 44,
-      "surname": "LINGWATI",
-      "firstname": "Nkululeko Nkosingiphile Thokozile"
-    },
-    {
-      "number": 45,
-      "surname": "MANJENGWA",
-      "firstname": "Tinotenda"
-    },
-    {
-      "number": 46,
-      "surname": "MTHUNZI",
-      "firstname": "Lethabo"
     }
   ],
-  "Grade 3.2": [
+  "Grade 4.2": [
     {
       "number": 1,
       "surname": "DINGWANE",
@@ -1959,6 +1560,11 @@ window.CLASS_DATA = {
       "firstname": "Lethokuhle"
     },
     {
+      "number": 12,
+      "surname": "MALINGA",
+      "firstname": "Ntandoyenkosi Seluleku"
+    },
+    {
       "number": 13,
       "surname": "MAMAREMA",
       "firstname": "Simlindile"
@@ -2005,121 +1611,116 @@ window.CLASS_DATA = {
     },
     {
       "number": 22,
+      "surname": "MINISI",
+      "firstname": "Naledi Kamogelo"
+    },
+    {
+      "number": 23,
       "surname": "MKHABELA",
       "firstname": "Njabulo Blessing"
     },
     {
-      "number": 23,
+      "number": 24,
       "surname": "MLAMBO",
       "firstname": "Sibongumusa Boikano"
     },
     {
-      "number": 24,
+      "number": 25,
       "surname": "MNISI",
       "firstname": "Naledi"
     },
     {
-      "number": 25,
+      "number": 26,
       "surname": "MOHLALA",
       "firstname": "Mogau Princess"
     },
     {
-      "number": 26,
+      "number": 27,
       "surname": "MOHOTO",
       "firstname": "Boikanyo Praise"
     },
     {
-      "number": 27,
+      "number": 28,
       "surname": "MOKOENA",
       "firstname": "Mahle"
     },
     {
-      "number": 28,
+      "number": 29,
       "surname": "MONGALE",
       "firstname": "Nolwandle Kutloano"
     },
     {
-      "number": 29,
+      "number": 30,
       "surname": "MOTAU",
       "firstname": "Sinethemba Princess"
     },
     {
-      "number": 30,
+      "number": 31,
       "surname": "MSIBI",
       "firstname": "Sanele Sphesihle"
     },
     {
-      "number": 31,
+      "number": 32,
       "surname": "MTHETHWA",
       "firstname": "Lungelo Nandi Nolwazi Goinuthando"
     },
     {
-      "number": 32,
+      "number": 33,
       "surname": "NDAMANE",
       "firstname": "Aphiwe Intandenhle Nontsikelelo"
     },
     {
-      "number": 33,
+      "number": 34,
       "surname": "NKADIMENG",
       "firstname": "Princess"
     },
     {
-      "number": 34,
+      "number": 35,
       "surname": "NKUTHA",
       "firstname": "Nkanyiso"
     },
     {
-      "number": 35,
+      "number": 36,
       "surname": "NTULI",
       "firstname": "Nonhle"
     },
     {
-      "number": 36,
+      "number": 37,
       "surname": "OWUSU",
       "firstname": "Prince"
     },
     {
-      "number": 37,
+      "number": 38,
       "surname": "PETJE",
       "firstname": "Naledi Mohumi Ramathabathe"
     },
     {
-      "number": 38,
+      "number": 39,
       "surname": "PETLA",
       "firstname": "Motsele"
     },
     {
-      "number": 39,
+      "number": 40,
       "surname": "REPINGA",
       "firstname": "Lwandle Kayla"
     },
     {
-      "number": 40,
+      "number": 41,
       "surname": "SIBANYONI",
       "firstname": "Luhlelo"
     },
     {
-      "number": 41,
+      "number": 42,
       "surname": "SITHOLE",
       "firstname": "Pearl"
     },
     {
-      "number": 42,
+      "number": 43,
       "surname": "SUMIBULO +",
       "firstname": "Adana"
-    },
-    {
-      "number": 43,
-      "surname": "MALINGA",
-      "firstname": "Ntandoyenkosi Seluleku"
-    },
-    {
-      "number": 45,
-      "surname": "MINISI",
-      "firstname": "Naledi Kamogelo"
     }
   ],
-  "Grade 3.3": [
+  "Grade 4.3": [
     {
       "number": 1,
       "surname": "ABUKAR +",
@@ -2171,34 +1772,39 @@ window.CLASS_DATA = {
       "firstname": "Bandile"
     },
     {
-      "number": 12,
+      "number": 11,
       "surname": "MASEMOLA",
       "firstname": "Nobuhle Nokukhanya"
     },
     {
-      "number": 13,
+      "number": 12,
       "surname": "MASHEGO",
       "firstname": "Sfisokuhle Christo"
     },
     {
-      "number": 14,
+      "number": 13,
       "surname": "MASHIANE",
       "firstname": "Siphokazi Angel"
     },
     {
-      "number": 15,
+      "number": 14,
       "surname": "MASILELA",
       "firstname": "Nkazimulo Luyanda"
     },
     {
-      "number": 16,
+      "number": 15,
       "surname": "MASWA",
       "firstname": "Johnson"
     },
     {
-      "number": 17,
+      "number": 16,
       "surname": "MATHE",
       "firstname": "Simlindile"
+    },
+    {
+      "number": 17,
+      "surname": "MATORO",
+      "firstname": "Mashudu"
     },
     {
       "number": 18,
@@ -2232,116 +1838,116 @@ window.CLASS_DATA = {
     },
     {
       "number": 24,
-      "surname": "MATORO",
-      "firstname": "Mashudu"
-    },
-    {
-      "number": 25,
       "surname": "MOTSUMI",
       "firstname": "Omphile"
     },
     {
-      "number": 26,
+      "number": 25,
       "surname": "MOTSWENI",
       "firstname": "Siphesihle Mathilda"
     },
     {
-      "number": 27,
+      "number": 26,
       "surname": "MTHIMUNYE",
       "firstname": "Melokuhle Success Goodman"
     },
     {
-      "number": 28,
+      "number": 27,
       "surname": "NGWATO",
       "firstname": "Bohlale Faith"
     },
     {
-      "number": 29,
+      "number": 28,
       "surname": "NKALANGA",
       "firstname": "Tsholofelo Okuhle Tyrio"
     },
     {
-      "number": 30,
+      "number": 29,
       "surname": "NKOMO",
       "firstname": "Junior Themba Mohau"
     },
     {
-      "number": 32,
+      "number": 30,
+      "surname": "NKOSI",
+      "firstname": "Langalethu Lawrence"
+    },
+    {
+      "number": 31,
       "surname": "NKOSI",
       "firstname": "Lwandile Simamile"
     },
     {
-      "number": 33,
+      "number": 32,
       "surname": "NKOSI +",
       "firstname": "Olwethu Lynne"
     },
     {
-      "number": 34,
+      "number": 33,
       "surname": "NYUNDU",
       "firstname": "Thandolwethu Cliopatra"
     },
     {
-      "number": 35,
+      "number": 34,
       "surname": "PHILLIAS",
       "firstname": "Luyanda Ricardo"
     },
     {
-      "number": 36,
+      "number": 35,
       "surname": "REEDS +",
       "firstname": "Candice Ubenathi"
     },
     {
-      "number": 37,
+      "number": 36,
       "surname": "SHILWANE",
       "firstname": "Sherin Owami"
     },
     {
-      "number": 38,
+      "number": 37,
       "surname": "SHOBA",
       "firstname": "Buhlebendalo"
     },
     {
-      "number": 39,
+      "number": 38,
       "surname": "SIBANYONI",
       "firstname": "Anele Mbalenhle Nicol"
     },
     {
-      "number": 40,
+      "number": 39,
       "surname": "SITHOLE",
       "firstname": "Philasande Asiphokuhle"
     },
     {
-      "number": 41,
+      "number": 40,
       "surname": "SITOLE",
       "firstname": "Lethokuhle Devotion Zanokuthula"
     },
     {
-      "number": 42,
+      "number": 41,
       "surname": "SIYOTHULU",
       "firstname": "Luthando"
     },
     {
-      "number": 43,
+      "number": 42,
       "surname": "TABA",
       "firstname": "Tshepiso Boledi"
     },
     {
-      "number": 44,
+      "number": 43,
       "surname": "WOTITE",
       "firstname": "Emmanuel"
     },
     {
-      "number": 45,
+      "number": 44,
       "surname": "ZULU",
       "firstname": "Manqoba Collen"
-    },
-    {
-      "number": 46,
-      "surname": "NKOSI",
-      "firstname": "Langalethu Lawrence"
     }
   ],
-  "Grade 4.1": [
+  "Grade 5.1": [
+    {
+      "number": 1,
+      "surname": "ABOSSA",
+      "firstname": "Buruke Alex Abossa"
+    },
     {
       "number": 2,
       "surname": "GOZO",
@@ -2429,135 +2035,135 @@ window.CLASS_DATA = {
     },
     {
       "number": 19,
+      "surname": "MBOKANE",
+      "firstname": "Junior Sushii"
+    },
+    {
+      "number": 20,
       "surname": "MKHUMANE",
       "firstname": "Banda Mlotshwa"
     },
     {
-      "number": 20,
+      "number": 21,
       "surname": "MKIZE",
       "firstname": "Mpilo Blessing"
     },
     {
-      "number": 21,
+      "number": 22,
       "surname": "MOHLALA +",
       "firstname": "Naledi Laylaa Kgaogelo"
     },
     {
-      "number": 22,
+      "number": 23,
       "surname": "MOKWENA",
       "firstname": "Princess Parmash Tshepiso"
     },
     {
-      "number": 23,
+      "number": 24,
       "surname": "MOLEBALENG +",
       "firstname": "Maya"
     },
     {
-      "number": 24,
+      "number": 25,
       "surname": "MOTAU",
       "firstname": "Neo Madison"
     },
     {
-      "number": 25,
+      "number": 26,
       "surname": "MTSWENI",
       "firstname": "Luyanda Nobuhle"
     },
     {
-      "number": 26,
+      "number": 27,
       "surname": "MULANGA",
       "firstname": "Wichrisill Mbiya"
     },
     {
-      "number": 27,
+      "number": 28,
       "surname": "MUNYAI +",
       "firstname": "Sanelisiwe Thandolwethu"
     },
     {
-      "number": 28,
+      "number": 29,
       "surname": "NGONGWANE",
       "firstname": "Nkosinathi"
     },
     {
-      "number": 29,
+      "number": 30,
       "surname": "NKOSI",
       "firstname": "Anele Mbalentsha"
     },
     {
-      "number": 30,
+      "number": 31,
       "surname": "NUKERI +",
       "firstname": "Nadiah Ndzalama Asnati"
     },
     {
-      "number": 31,
+      "number": 32,
       "surname": "OLUBIYI",
       "firstname": "Oluwakorede"
     },
     {
-      "number": 32,
+      "number": 33,
       "surname": "RAMPYAPEDI",
       "firstname": "Karabo Quinton"
     },
     {
-      "number": 33,
+      "number": 34,
       "surname": "SAYED",
       "firstname": "Imran"
     },
     {
-      "number": 34,
+      "number": 35,
       "surname": "SEERANE",
       "firstname": "Amogelang George"
     },
     {
-      "number": 35,
+      "number": 36,
       "surname": "SHAKWANE",
       "firstname": "Thandolwethu Lerato"
     },
     {
-      "number": 36,
+      "number": 37,
       "surname": "SIBANYONI",
       "firstname": "Hlelokuhle Austine"
     },
     {
-      "number": 37,
+      "number": 38,
       "surname": "SIKHONDE",
       "firstname": "Sinhle Lisa"
     },
     {
-      "number": 38,
+      "number": 39,
       "surname": "SKHOSANA",
       "firstname": "Mpilwenhle Mbali P."
     },
     {
-      "number": 39,
+      "number": 40,
       "surname": "SKHOSANA",
       "firstname": "Olwethu Lusanda Alicia"
     },
     {
-      "number": 40,
+      "number": 41,
       "surname": "THOBAKGALE",
       "firstname": "Bokang"
     },
     {
-      "number": 41,
+      "number": 42,
       "surname": "TWALA",
       "firstname": "Mandy Girly"
-    },
-    {
-      "number": 43,
-      "surname": "ABOSSA",
-      "firstname": "Buruke Alex Abossa"
-    },
-    {
-      "number": 42,
-      "surname": "MBOKANE",
-      "firstname": "Junior Sushii"
     }
   ],
-  "Grade 4.2": [
+  "Grade 5.2": [
     {
       "number": 1,
       "surname": "ALEMU +",
       "firstname": "Kalkidan Tesema"
+    },
+    {
+      "number": 2,
+      "surname": "ALIYE",
+      "firstname": "Eferme"
     },
     {
       "number": 3,
@@ -2570,399 +2176,394 @@ window.CLASS_DATA = {
       "firstname": "Paballo"
     },
     {
-      "number": 6,
+      "number": 5,
       "surname": "DLADLA +",
       "firstname": "Asiphilokuhle Samesihle N."
     },
     {
-      "number": 7,
+      "number": 6,
       "surname": "HOYEKUSISO",
       "firstname": "Gift"
     },
     {
-      "number": 8,
+      "number": 7,
       "surname": "MAGAGULA",
       "firstname": "Nkazimulo Veronica"
     },
     {
-      "number": 9,
+      "number": 8,
       "surname": "MAHLAKA +",
       "firstname": "Thabiso Mokwena"
     },
     {
-      "number": 10,
+      "number": 9,
       "surname": "MAKUNYANE+",
       "firstname": "Kagiso"
     },
     {
-      "number": 11,
+      "number": 10,
       "surname": "MALATJI",
       "firstname": "Rebone Boitumelo"
     },
     {
-      "number": 12,
+      "number": 11,
       "surname": "MALEPE +",
       "firstname": "Thoriso Gracious"
     },
     {
-      "number": 13,
+      "number": 12,
       "surname": "MALULEKE",
       "firstname": "Amuhle"
     },
     {
-      "number": 14,
+      "number": 13,
       "surname": "MAMBHA",
       "firstname": "Zewande Adonia"
     },
     {
-      "number": 15,
+      "number": 14,
       "surname": "MASEKO",
       "firstname": "Onthatile Tshepiso Mica"
     },
     {
-      "number": 16,
+      "number": 15,
       "surname": "MATLALA",
       "firstname": "Oarabile Reneilwe Mphoke"
     },
     {
-      "number": 17,
+      "number": 16,
       "surname": "MBANGULA",
       "firstname": "Mpendulo Musa Mzijunior"
     },
     {
-      "number": 18,
+      "number": 17,
       "surname": "MBUYI",
       "firstname": "Joys"
     },
     {
-      "number": 19,
+      "number": 18,
       "surname": "MHLANGA",
       "firstname": "Bonolo Blessing"
     },
     {
-      "number": 20,
+      "number": 19,
       "surname": "MNCINA",
       "firstname": "Zikhona Okuhle"
     },
     {
-      "number": 21,
+      "number": 20,
       "surname": "MNDAWE",
       "firstname": "Dimpho Silindokuhle"
     },
     {
-      "number": 22,
+      "number": 21,
       "surname": "MNDEBELE",
       "firstname": "Nkosingiphile"
     },
     {
-      "number": 23,
+      "number": 22,
       "surname": "MNISI",
       "firstname": "Ayanda Amahle"
     },
     {
-      "number": 24,
+      "number": 23,
       "surname": "MOETANALO",
       "firstname": "Devine Dineo"
     },
     {
-      "number": 25,
+      "number": 24,
       "surname": "MOKETE",
       "firstname": "Fortunate Reabitswa"
     },
     {
-      "number": 26,
+      "number": 25,
       "surname": "MOKGABUDI",
       "firstname": "Ferrarre"
     },
     {
-      "number": 27,
+      "number": 26,
       "surname": "MOKOENA +",
       "firstname": "Sbonelo Tsepang"
     },
     {
-      "number": 28,
+      "number": 27,
       "surname": "MORIRI",
       "firstname": "Karabo Hope"
     },
     {
-      "number": 29,
+      "number": 28,
       "surname": "MOTAUNG",
       "firstname": "Blessing Asante"
     },
     {
-      "number": 30,
+      "number": 29,
       "surname": "MTHEMBU",
       "firstname": "Nhlakanipho"
     },
     {
-      "number": 31,
+      "number": 30,
       "surname": "MTHIMUNYE",
       "firstname": "Melokuhle Blessing"
     },
     {
-      "number": 32,
+      "number": 31,
       "surname": "MYENI",
       "firstname": "Sphesihle Poppy"
     },
     {
-      "number": 33,
-      "surname": "NKOSI",
-      "firstname": "Mlibo Musawenkosi"
-    },
-    {
-      "number": 34,
-      "surname": "NKOSI",
-      "firstname": "Faith Nolwazi Nondumiso"
-    },
-    {
-      "number": 35,
+      "number": 32,
       "surname": "NKOSI",
       "firstname": "Busisekile Boikano"
     },
     {
-      "number": 36,
+      "number": 33,
+      "surname": "NKOSI",
+      "firstname": "Faith Nolwazi Nondumiso"
+    },
+    {
+      "number": 34,
+      "surname": "NKOSI",
+      "firstname": "Mlibo Musawenkosi"
+    },
+    {
+      "number": 35,
       "surname": "NTULI",
       "firstname": "Minenhle Princess"
     },
     {
-      "number": 37,
+      "number": 36,
       "surname": "RATAU",
       "firstname": "Ntshwekgolo Lethabo"
     },
     {
-      "number": 38,
+      "number": 37,
       "surname": "SAMBO",
       "firstname": "Lihle Nicole"
     },
     {
-      "number": 39,
+      "number": 38,
       "surname": "SCHOEMAN",
       "firstname": "Hlumisa Lilonke Dimpho"
     },
     {
-      "number": 40,
+      "number": 39,
       "surname": "SIBANYONI",
       "firstname": "Sinenhlanhla Mariette Sophia"
     },
     {
-      "number": 41,
+      "number": 40,
       "surname": "SIBITANE",
       "firstname": "Thembelihle Amanda"
     },
     {
-      "number": 42,
+      "number": 41,
       "surname": "ZITHA",
       "firstname": "TylerYandisuthando"
-    },
-    {
-      "number": 43,
-      "surname": "ALIYE",
-      "firstname": "Eferme"
     }
   ],
-  "Grade 4.3": [
+  "Grade 5.3": [
     {
       "number": 1,
       "surname": "APRIL",
       "firstname": "Emuhle Bhekiwe Junior"
     },
     {
-      "number": 4,
-      "surname": "ERMOLO",
-      "firstname": "Abigail"
-    },
-    {
-      "number": 5,
-      "surname": "GULE",
-      "firstname": "Lethokuhle Nandi"
-    },
-    {
-      "number": 6,
-      "surname": "HELISO",
-      "firstname": "Beselot Asrat L."
-    },
-    {
-      "number": 8,
-      "surname": "KANKU",
-      "firstname": "Greatness Mbuyi"
-    },
-    {
-      "number": 10,
-      "surname": "KHOZA",
-      "firstname": "Antonius Lwandile"
-    },
-    {
-      "number": 11,
-      "surname": "KOLOBE",
-      "firstname": "Lebogang Precious"
-    },
-    {
-      "number": 12,
-      "surname": "KOSA",
-      "firstname": "Olwethu Andiswa"
-    },
-    {
-      "number": 13,
-      "surname": "LEFEFA +",
-      "firstname": "Paballo"
-    },
-    {
-      "number": 14,
-      "surname": "MAANOGO",
-      "firstname": "Tshiamo Makokotleng"
-    },
-    {
-      "number": 15,
-      "surname": "MABENA",
-      "firstname": "Unathi Oratile"
-    },
-    {
-      "number": 16,
-      "surname": "MABOEA",
-      "firstname": "Rethabile Precious"
-    },
-    {
-      "number": 17,
-      "surname": "MABOGOANE",
-      "firstname": "Kamogelo"
-    },
-    {
-      "number": 18,
-      "surname": "MABUNDA",
-      "firstname": "Amukelani Surprise"
-    },
-    {
-      "number": 19,
-      "surname": "MAHLANGU +",
-      "firstname": "Lungile Ofentse Elias"
-    },
-    {
-      "number": 20,
-      "surname": "MALAPANE",
-      "firstname": "Tebogo Thulani"
-    },
-    {
-      "number": 21,
-      "surname": "MHLONGO",
-      "firstname": "Yoliswa Thembelihle"
-    },
-    {
-      "number": 22,
-      "surname": "MKHANGAZI",
-      "firstname": "Mnqobi Junior"
-    },
-    {
-      "number": 23,
-      "surname": "MNISI",
-      "firstname": "Akeyshia"
-    },
-    {
-      "number": 24,
-      "surname": "MOKABANE",
-      "firstname": "Bokamoso Pudiyamajane"
-    },
-    {
-      "number": 25,
-      "surname": "MOTJIENG +",
-      "firstname": "Reneilwe Precious"
-    },
-    {
-      "number": 26,
-      "surname": "MTHETHWA",
-      "firstname": "Smandile Sphumelele"
-    },
-    {
-      "number": 27,
-      "surname": "MTHETHWA",
-      "firstname": "Felicia Sicelesihle"
-    },
-    {
-      "number": 28,
-      "surname": "NDJEBA",
-      "firstname": "Bolemwa Ndjeba Jonathan"
-    },
-    {
-      "number": 29,
-      "surname": "NGWENYA +",
-      "firstname": "Innovate Nkazimulo Sifisokuhle"
-    },
-    {
-      "number": 30,
-      "surname": "NKAMBULE",
-      "firstname": "Uthingo Mbusisi"
-    },
-    {
-      "number": 31,
-      "surname": "NKOSI",
-      "firstname": "Nkolo Sbusisio Lonwabo"
-    },
-    {
-      "number": 32,
-      "surname": "NKOSI",
-      "firstname": "Sinothando Caleb"
-    },
-    {
-      "number": 33,
-      "surname": "NYAKANE",
-      "firstname": "Nkateko Khethiwe"
-    },
-    {
-      "number": 34,
-      "surname": "PHALANDWA",
-      "firstname": "Vhutali"
-    },
-    {
-      "number": 35,
-      "surname": "SHABANGU",
-      "firstname": "Siyabathanda Ayama"
-    },
-    {
-      "number": 36,
-      "surname": "SIKHONDE",
-      "firstname": "Tumelo Charles"
-    },
-    {
-      "number": 37,
-      "surname": "SILUMA",
-      "firstname": "Lethokuhle Asimele"
-    },
-    {
-      "number": 38,
-      "surname": "SITHOLE",
-      "firstname": "Samkelisiwe Snenhlanhla"
-    },
-    {
-      "number": 39,
-      "surname": "SITHOLE +",
-      "firstname": "Sasha Butho"
-    },
-    {
-      "number": 40,
-      "surname": "TSIE",
-      "firstname": "Fisokuhle Neo"
-    },
-    {
-      "number": 41,
-      "surname": "VILAKAZI",
-      "firstname": "Nosipho Boitumelo T."
-    },
-    {
-      "number": 42,
-      "surname": "WILLIAMS +",
-      "firstname": "Pharrell Curtly"
-    },
-    {
-      "number": 43,
+      "number": 2,
       "surname": "BALOYI",
       "firstname": "Safiyallah Thuso Mpilo"
     },
     {
-      "number": 44,
+      "number": 3,
+      "surname": "ERMOLO",
+      "firstname": "Abigail"
+    },
+    {
+      "number": 4,
+      "surname": "GULE",
+      "firstname": "Lethokuhle Nandi"
+    },
+    {
+      "number": 5,
+      "surname": "HELISO",
+      "firstname": "Beselot Asrat L."
+    },
+    {
+      "number": 6,
       "surname": "JOLAOSO",
       "firstname": "Ilerioluwa Elizabeth Princess"
+    },
+    {
+      "number": 7,
+      "surname": "KANKU",
+      "firstname": "Greatness Mbuyi"
+    },
+    {
+      "number": 8,
+      "surname": "KHOZA",
+      "firstname": "Antonius Lwandile"
+    },
+    {
+      "number": 9,
+      "surname": "KOLOBE",
+      "firstname": "Lebogang Precious"
+    },
+    {
+      "number": 10,
+      "surname": "KOSA",
+      "firstname": "Olwethu Andiswa"
+    },
+    {
+      "number": 11,
+      "surname": "LEFEFA +",
+      "firstname": "Paballo"
+    },
+    {
+      "number": 12,
+      "surname": "MAANOGO",
+      "firstname": "Tshiamo Makokotleng"
+    },
+    {
+      "number": 13,
+      "surname": "MABENA",
+      "firstname": "Unathi Oratile"
+    },
+    {
+      "number": 14,
+      "surname": "MABOEA",
+      "firstname": "Rethabile Precious"
+    },
+    {
+      "number": 15,
+      "surname": "MABOGOANE",
+      "firstname": "Kamogelo"
+    },
+    {
+      "number": 16,
+      "surname": "MABUNDA",
+      "firstname": "Amukelani Surprise"
+    },
+    {
+      "number": 17,
+      "surname": "MAHLANGU +",
+      "firstname": "Lungile Ofentse Elias"
+    },
+    {
+      "number": 18,
+      "surname": "MALAPANE",
+      "firstname": "Tebogo Thulani"
+    },
+    {
+      "number": 19,
+      "surname": "MHLONGO",
+      "firstname": "Yoliswa Thembelihle"
+    },
+    {
+      "number": 20,
+      "surname": "MKHANGAZI",
+      "firstname": "Mnqobi Junior"
+    },
+    {
+      "number": 21,
+      "surname": "MNISI",
+      "firstname": "Akeyshia"
+    },
+    {
+      "number": 22,
+      "surname": "MOKABANE",
+      "firstname": "Bokamoso Pudiyamajane"
+    },
+    {
+      "number": 23,
+      "surname": "MOTJIENG +",
+      "firstname": "Reneilwe Precious"
+    },
+    {
+      "number": 24,
+      "surname": "MTHETHWA",
+      "firstname": "Felicia Sicelesihle"
+    },
+    {
+      "number": 25,
+      "surname": "MTHETHWA",
+      "firstname": "Smandile Sphumelele"
+    },
+    {
+      "number": 26,
+      "surname": "NDJEBA",
+      "firstname": "Bolemwa Ndjeba Jonathan"
+    },
+    {
+      "number": 27,
+      "surname": "NGWENYA +",
+      "firstname": "Innovate Nkazimulo Sifisokuhle"
+    },
+    {
+      "number": 28,
+      "surname": "NKAMBULE",
+      "firstname": "Uthingo Mbusisi"
+    },
+    {
+      "number": 29,
+      "surname": "NKOSI",
+      "firstname": "Nkolo Sbusisio Lonwabo"
+    },
+    {
+      "number": 30,
+      "surname": "NKOSI",
+      "firstname": "Sinothando Caleb"
+    },
+    {
+      "number": 31,
+      "surname": "NYAKANE",
+      "firstname": "Nkateko Khethiwe"
+    },
+    {
+      "number": 32,
+      "surname": "PHALANDWA",
+      "firstname": "Vhutali"
+    },
+    {
+      "number": 33,
+      "surname": "SHABANGU",
+      "firstname": "Siyabathanda Ayama"
+    },
+    {
+      "number": 34,
+      "surname": "SIKHONDE",
+      "firstname": "Tumelo Charles"
+    },
+    {
+      "number": 35,
+      "surname": "SILUMA",
+      "firstname": "Lethokuhle Asimele"
+    },
+    {
+      "number": 36,
+      "surname": "SITHOLE",
+      "firstname": "Samkelisiwe Snenhlanhla"
+    },
+    {
+      "number": 37,
+      "surname": "SITHOLE +",
+      "firstname": "Sasha Butho"
+    },
+    {
+      "number": 38,
+      "surname": "TSIE",
+      "firstname": "Fisokuhle Neo"
+    },
+    {
+      "number": 39,
+      "surname": "VILAKAZI",
+      "firstname": "Nosipho Boitumelo T."
+    },
+    {
+      "number": 40,
+      "surname": "WILLIAMS +",
+      "firstname": "Pharrell Curtly"
     }
   ],
-  "Grade 5.1": [
+  "Grade 6.1": [
     {
       "number": 1,
       "surname": "ABUKAR +",
@@ -3000,191 +2601,191 @@ window.CLASS_DATA = {
     },
     {
       "number": 8,
+      "surname": "KHUMALO",
+      "firstname": "Sbonelo"
+    },
+    {
+      "number": 9,
       "surname": "KLOU +",
       "firstname": "Keamogetsoe Kim"
     },
     {
-      "number": 9,
+      "number": 10,
       "surname": "LELAGO",
       "firstname": "Bitseit"
     },
     {
-      "number": 10,
+      "number": 11,
       "surname": "MABENA",
       "firstname": "Ndumiso Blessing"
     },
     {
-      "number": 11,
+      "number": 12,
       "surname": "MABENA",
       "firstname": "Sinegugu Carlia"
     },
     {
-      "number": 12,
+      "number": 13,
       "surname": "MAHAMBA +",
       "firstname": "Simnikiwe Treasure"
     },
     {
-      "number": 13,
+      "number": 14,
       "surname": "MAHLANGU",
       "firstname": "Musawakhe Smilo Nkosinathi"
     },
     {
-      "number": 14,
+      "number": 15,
       "surname": "MAHLANGU",
       "firstname": "Siphesihle Ziyanda"
     },
     {
-      "number": 15,
+      "number": 16,
       "surname": "MAHLANGU",
       "firstname": "Tandolethu Thokozile"
     },
     {
-      "number": 16,
+      "number": 17,
       "surname": "MAKUSHA",
       "firstname": "Blessing Nyashe"
     },
     {
-      "number": 17,
+      "number": 18,
       "surname": "MALAZA",
       "firstname": "Clayton"
     },
     {
-      "number": 18,
+      "number": 19,
       "surname": "MALINGA",
       "firstname": "Musawenkosi"
     },
     {
-      "number": 19,
+      "number": 20,
       "surname": "MAMAILA",
       "firstname": "Lungelo Tebogo"
     },
     {
       "number": 21,
-      "surname": "MAQOKOLO",
-      "firstname": "Aneesa Sinovuyo"
-    },
-    {
-      "number": 22,
-      "surname": "MASHIZHA",
-      "firstname": "Natasha Catheringe"
-    },
-    {
-      "number": 23,
-      "surname": "MASILELA +",
-      "firstname": "Siyabonga Kgatotsi"
-    },
-    {
-      "number": 24,
-      "surname": "MASUKU",
-      "firstname": "Samkelo Trevor"
-    },
-    {
-      "number": 25,
-      "surname": "MATENTSHE",
-      "firstname": "Angel Swansea Mamma"
-    },
-    {
-      "number": 26,
-      "surname": "MKHABELA",
-      "firstname": "Lwethu Philani Thomas"
-    },
-    {
-      "number": 27,
-      "surname": "MKHONZA",
-      "firstname": "Curtis Banele Kalala"
-    },
-    {
-      "number": 28,
-      "surname": "MNISI",
-      "firstname": "Nkosingiphile Demichelis"
-    },
-    {
-      "number": 29,
-      "surname": "MOENG",
-      "firstname": "Leeto Blessing"
-    },
-    {
-      "number": 30,
-      "surname": "MOKWENA +",
-      "firstname": "Kgothatso Kgotso Naresh"
-    },
-    {
-      "number": 31,
-      "surname": "MORABA",
-      "firstname": "Siphelele Thapelo"
-    },
-    {
-      "number": 32,
-      "surname": "MOSEHATHEBE",
-      "firstname": "Oratile Bethuel Paballo"
-    },
-    {
-      "number": 33,
-      "surname": "MOTHOMOGOLO",
-      "firstname": "Tiisetso Makoma"
-    },
-    {
-      "number": 34,
-      "surname": "MPANZA",
-      "firstname": "Ntando Junior"
-    },
-    {
-      "number": 35,
-      "surname": "NCUBE",
-      "firstname": "Princess Nomthandazo"
-    },
-    {
-      "number": 36,
-      "surname": "NDHLOVU",
-      "firstname": "Buhlebezulu Princess Ntombikayise"
-    },
-    {
-      "number": 37,
-      "surname": "NTSHAYI-NTSHAYI",
-      "firstname": "Bandile Pleasure"
-    },
-    {
-      "number": 38,
-      "surname": "NXAWE +",
-      "firstname": "Siyabulela Owethu"
-    },
-    {
-      "number": 39,
-      "surname": "NXUMALO",
-      "firstname": "Manqoba Blessing"
-    },
-    {
-      "number": 40,
-      "surname": "SEBOPA",
-      "firstname": "Shalom Palesa"
-    },
-    {
-      "number": 41,
-      "surname": "SISIKU +",
-      "firstname": "Patrick Ngoni"
-    },
-    {
-      "number": 42,
-      "surname": "KHUMALO",
-      "firstname": "Sbonelo"
-    },
-    {
-      "number": 43,
-      "surname": "ZHOU",
-      "firstname": "Kyle Anotida"
-    },
-    {
-      "number": 45,
       "surname": "MANGANI",
       "firstname": "Tapiwanashe Ethan"
     },
     {
-      "number": 46,
+      "number": 22,
+      "surname": "MAQOKOLO",
+      "firstname": "Aneesa Sinovuyo"
+    },
+    {
+      "number": 23,
+      "surname": "MASHIZHA",
+      "firstname": "Natasha Catheringe"
+    },
+    {
+      "number": 24,
+      "surname": "MASILELA +",
+      "firstname": "Siyabonga Kgatotsi"
+    },
+    {
+      "number": 25,
+      "surname": "MASUKU",
+      "firstname": "Samkelo Trevor"
+    },
+    {
+      "number": 26,
+      "surname": "MATENTSHE",
+      "firstname": "Angel Swansea Mamma"
+    },
+    {
+      "number": 27,
+      "surname": "MKHABELA",
+      "firstname": "Lwethu Philani Thomas"
+    },
+    {
+      "number": 28,
+      "surname": "MKHONZA",
+      "firstname": "Curtis Banele Kalala"
+    },
+    {
+      "number": 29,
+      "surname": "MNISI",
+      "firstname": "Nkosingiphile Demichelis"
+    },
+    {
+      "number": 30,
+      "surname": "MOENG",
+      "firstname": "Leeto Blessing"
+    },
+    {
+      "number": 31,
+      "surname": "MOKWENA +",
+      "firstname": "Kgothatso Kgotso Naresh"
+    },
+    {
+      "number": 32,
+      "surname": "MORABA",
+      "firstname": "Siphelele Thapelo"
+    },
+    {
+      "number": 33,
       "surname": "MORIRI",
       "firstname": "Sibongile"
+    },
+    {
+      "number": 34,
+      "surname": "MOSEHATHEBE",
+      "firstname": "Oratile Bethuel Paballo"
+    },
+    {
+      "number": 35,
+      "surname": "MOTHOMOGOLO",
+      "firstname": "Tiisetso Makoma"
+    },
+    {
+      "number": 36,
+      "surname": "MPANZA",
+      "firstname": "Ntando Junior"
+    },
+    {
+      "number": 37,
+      "surname": "NCUBE",
+      "firstname": "Princess Nomthandazo"
+    },
+    {
+      "number": 38,
+      "surname": "NDHLOVU",
+      "firstname": "Buhlebezulu Princess Ntombikayise"
+    },
+    {
+      "number": 39,
+      "surname": "NTSHAYI-NTSHAYI",
+      "firstname": "Bandile Pleasure"
+    },
+    {
+      "number": 40,
+      "surname": "NXAWE +",
+      "firstname": "Siyabulela Owethu"
+    },
+    {
+      "number": 41,
+      "surname": "NXUMALO",
+      "firstname": "Manqoba Blessing"
+    },
+    {
+      "number": 42,
+      "surname": "SEBOPA",
+      "firstname": "Shalom Palesa"
+    },
+    {
+      "number": 43,
+      "surname": "SISIKU +",
+      "firstname": "Patrick Ngoni"
+    },
+    {
+      "number": 44,
+      "surname": "ZHOU",
+      "firstname": "Kyle Anotida"
     }
   ],
-  "Grade 5.2": [
+  "Grade 6.2": [
     {
       "number": 1,
       "surname": "BUTHELEZI",
@@ -3277,19 +2878,18 @@ window.CLASS_DATA = {
     },
     {
       "number": 19,
-      "surname": "MASHIGO",
-      "firstname": "Precious Owethu Noluthando"
+      "surname": "MASHIANE +",
+      "firstname": "Sphiwosethu Kyle"
     },
     {
       "number": 20,
       "surname": "MASHIGO",
-      "firstname": "Reabetswe"
+      "firstname": "Precious Owethu Noluthando"
     },
-    
     {
       "number": 21,
-      "surname": "MASHIANE +",
-      "firstname": "Sphiwosethu Kyle"
+      "surname": "MASHIGO",
+      "firstname": "Reabetswe"
     },
     {
       "number": 22,
@@ -3305,6 +2905,11 @@ window.CLASS_DATA = {
       "number": 24,
       "surname": "MDHLULI",
       "firstname": "Thandolwethu Gladys Katsi"
+    },
+    {
+      "number": 25,
+      "surname": "MKHABELA",
+      "firstname": "Silindo'okuhle Perceverance"
     },
     {
       "number": 26,
@@ -3382,6 +2987,11 @@ window.CLASS_DATA = {
       "firstname": "Thandolwethu Hope"
     },
     {
+      "number": 41,
+      "surname": "SISWANA",
+      "firstname": "Nthandokayaise Bandile"
+    },
+    {
       "number": 42,
       "surname": "TSHEHLA",
       "firstname": "Ditebogo Lukhanyo"
@@ -3390,38 +3000,28 @@ window.CLASS_DATA = {
       "number": 43,
       "surname": "WANZAMBI",
       "firstname": "Mwambi El Dracle"
-    },
-    {
-      "number": 25,
-      "surname": "MKHABELA",
-      "firstname": "Silindo'okuhle Perceverance"
-    },
-    {
-      "number": 45,
-      "surname": "SISWANA",
-      "firstname": "Nthandokayaise Bandile"
     }
   ],
-  "Grade 5.3": [
+  "Grade 6.3": [
     {
       "number": 1,
-      "surname": "BLAYI",
-      "firstname": "Maria Nathi Lindokuhle"
-    },
-    {
-      "number": 2,
       "surname": "ABAYNEY +",
       "firstname": "Eyobed"
     },
     {
-      "number": 3,
+      "number": 2,
       "surname": "BALEKE",
       "firstname": "Joy Kabaruta"
     },
     {
-      "number": 4,
+      "number": 3,
       "surname": "BEJIGO +",
       "firstname": "Honelen Dubela"
+    },
+    {
+      "number": 4,
+      "surname": "BLAYI",
+      "firstname": "Maria Nathi Lindokuhle"
     },
     {
       "number": 5,
@@ -3461,12 +3061,12 @@ window.CLASS_DATA = {
     {
       "number": 12,
       "surname": "MAHLANGU",
-      "firstname": "Siyamthanda Gift"
+      "firstname": "Khanyisile Hope"
     },
     {
       "number": 13,
       "surname": "MAHLANGU",
-      "firstname": "Khanyisile Hope"
+      "firstname": "Siyamthanda Gift"
     },
     {
       "number": 14,
@@ -3544,6 +3144,11 @@ window.CLASS_DATA = {
       "firstname": "Surprise Hlazi"
     },
     {
+      "number": 29,
+      "surname": "NCONGWANE+",
+      "firstname": "Qhawe Okuhlekodwa"
+    },
+    {
       "number": 30,
       "surname": "NGOBE",
       "firstname": "Simphiwe"
@@ -3609,17 +3214,12 @@ window.CLASS_DATA = {
       "firstname": "Innocentia Keitumetse Oluhle"
     },
     {
-      "number": 29,
-      "surname": "NCONGWANE+",
-      "firstname": "Qhawe Okuhlekodwa"
-    },
-    {
       "number": 43,
       "surname": "ZWANE",
       "firstname": "Buhlebenkosi"
     }
   ],
-  "Grade 6.1": [
+  "Grade 7.1": [
     {
       "number": 1,
       "surname": "ATIEMO +",
@@ -3778,12 +3378,12 @@ window.CLASS_DATA = {
     {
       "number": 32,
       "surname": "SHABANGU",
-      "firstname": "Sipho Juvincy"
+      "firstname": "Sinethembelihle Omphile"
     },
     {
       "number": 33,
       "surname": "SHABANGU",
-      "firstname": "Sinethembelihle Omphile"
+      "firstname": "Sipho Juvincy"
     },
     {
       "number": 34,
@@ -3814,9 +3414,9 @@ window.CLASS_DATA = {
       "number": 39,
       "surname": "WOTITE",
       "firstname": "Hane Debebe"
-    },
+    }
   ],
-  "Grade 6.2": [
+  "Grade 7.2": [
     {
       "number": 1,
       "surname": "BEMBE",
@@ -3835,12 +3435,12 @@ window.CLASS_DATA = {
     {
       "number": 4,
       "surname": "MABUZA",
-      "firstname": "Andile"
+      "firstname": "Amanda Nomcebo"
     },
     {
       "number": 5,
       "surname": "MABUZA",
-      "firstname": "Amanda Nomcebo"
+      "firstname": "Andile"
     },
     {
       "number": 6,
@@ -3998,17 +3598,17 @@ window.CLASS_DATA = {
       "firstname": "Thero"
     },
     {
-      "number": 38,
+      "number": 37,
       "surname": "ZITHA",
       "firstname": "Musa Quinton"
     },
     {
-      "number": 39,
+      "number": 38,
       "surname": "ZULU",
       "firstname": "Simphiwe Blessing"
     }
   ],
-  "Grade 6.3": [
+  "Grade 7.3": [
     {
       "number": 1,
       "surname": "ABUKAR",
@@ -4057,12 +3657,12 @@ window.CLASS_DATA = {
     {
       "number": 10,
       "surname": "MAHLANGU",
-      "firstname": "Siyabonga Blessing"
+      "firstname": "Lithabo Adore"
     },
     {
       "number": 11,
       "surname": "MAHLANGU",
-      "firstname": "Lithabo Adore"
+      "firstname": "Siyabonga Blessing"
     },
     {
       "number": 12,
@@ -4199,601 +3799,6 @@ window.CLASS_DATA = {
       "surname": "ZULU",
       "firstname": "Siyabonga"
     }
-  ],
-  "Grade 7.1": [
-    {
-      "number": 1,
-      "surname": "BHEMBE",
-      "firstname": "Cebelihle Joy"
-    },
-    {
-      "number": 3,
-      "surname": "CHAUKE",
-      "firstname": "Nhlonipho Nhlakanipho"
-    },
-    {
-      "number": 4,
-      "surname": "CHIDZIWO",
-      "firstname": "Patience Tafara"
-    },
-    {
-      "number": 5,
-      "surname": "EJBO",
-      "firstname": "Juhana"
-    },
-    {
-      "number": 6,
-      "surname": "GUMBI",
-      "firstname": "Melokuhle"
-    },
-    {
-      "number": 7,
-      "surname": "JIVANE",
-      "firstname": "Bokamoso Angel"
-    },
-    {
-      "number": 8,
-      "surname": "KABASELE",
-      "firstname": "Kabasele Mbuyi Barry"
-    },
-    {
-      "number": 9,
-      "surname": "KABASELE",
-      "firstname": "Thando Tiffany"
-    },
-    {
-      "number": 10,
-      "surname": "KANYERA",
-      "firstname": "Shalom Makanaka"
-    },
-    {
-      "number": 11,
-      "surname": "KASHAMA",
-      "firstname": "Kadiobo Bni"
-    },
-    {
-      "number": 12,
-      "surname": "LEPELLE",
-      "firstname": "Kelello Mampho"
-    },
-    {
-      "number": 13,
-      "surname": "LETAU",
-      "firstname": "Keamogetswe Thato-JN"
-    },
-    {
-      "number": 14,
-      "surname": "MABOKE",
-      "firstname": "Themba-JNR Terrence"
-    },
-    {
-      "number": 15,
-      "surname": "MAHLANGU",
-      "firstname": "Njabulo Comfort"
-    },
-    {
-      "number": 16,
-      "surname": "MAHLANGU",
-      "firstname": "Sphesihle Lwazi"
-    },
-    {
-      "number": 17,
-      "surname": "MAMPANE +",
-      "firstname": "Rehatile Chriscencia"
-    },
-    {
-      "number": 18,
-      "surname": "MANOGO",
-      "firstname": "Boitumelo Angel"
-    },
-    {
-      "number": 19,
-      "surname": "MATHIBELA",
-      "firstname": "Donald"
-    },
-    {
-      "number": 20,
-      "surname": "MOENG",
-      "firstname": "Mpho Calvin Anele"
-    },
-    {
-      "number": 21,
-      "surname": "MOFOKENG",
-      "firstname": "Mthokozisi Happiness"
-    },
-    {
-      "number": 22,
-      "surname": "MOHLAHLO",
-      "firstname": "Ngwato Quinton"
-    },
-    {
-      "number": 23,
-      "surname": "MTENJANI",
-      "firstname": "Kwano"
-    },
-    {
-      "number": 24,
-      "surname": "NDIMANDE",
-      "firstname": "Siyamthanda Mbongeni"
-    },
-    {
-      "number": 25,
-      "surname": "NKOSI",
-      "firstname": "Hlelokuhle Lwandle"
-    },
-    {
-      "number": 26,
-      "surname": "NXUMALO",
-      "firstname": "Zwide Junior"
-    },
-    {
-      "number": 27,
-      "surname": "PHASHA",
-      "firstname": "Bokang Mologadi"
-    },
-    {
-      "number": 28,
-      "surname": "PHILLIAS",
-      "firstname": "Mphilolenhle Khanyisile Catherine"
-    },
-    {
-      "number": 29,
-      "surname": "SIBANYONI",
-      "firstname": "Langelihle Mathetha"
-    },
-    {
-      "number": 30,
-      "surname": "SITHOLE",
-      "firstname": "Wandile Sibongokuhle"
-    },
-    {
-      "number": 31,
-      "surname": "SKHOSANA",
-      "firstname": "Nkosinathi Junior"
-    },
-    {
-      "number": 32,
-      "surname": "SKOSANA",
-      "firstname": "Thixounathi Nolwazi"
-    },
-    {
-      "number": 33,
-      "surname": "TATIRA",
-      "firstname": "Michelle Nosipho"
-    },
-    {
-      "number": 34,
-      "surname": "TATIRA",
-      "firstname": "Meagan Nozipho"
-    },
-    {
-      "number": 35,
-      "surname": "THEMBA",
-      "firstname": "Nomfundo Sandisile"
-    },
-    {
-      "number": 36,
-      "surname": "TLHAPI",
-      "firstname": "Letticia Onhatile Tholi"
-    },
-    {
-      "number": 37,
-      "surname": "TLOU",
-      "firstname": "Ntandokazi Siyamthanda"
-    },
-    {
-      "number": 38,
-      "surname": "TSHEHLA",
-      "firstname": "Bontle Tumisho"
-    },
-    {
-      "number": 39,
-      "surname": "ZITHA",
-      "firstname": "Ntsako"
-    },
-    {
-      "number": 40,
-      "surname": "ZWANE",
-      "firstname": "Sheridian"
-    }
-  ],
-  "Grade 7.2": [
-    {
-      "number": 1,
-      "surname": "BLAYI",
-      "firstname": "Nokubonga"
-    },
-    {
-      "number": 2,
-      "surname": "CHAKAWA",
-      "firstname": "Kim"
-    },
-    {
-      "number": 3,
-      "surname": "CHIDI",
-      "firstname": "Boikano"
-    },
-    {
-      "number": 4,
-      "surname": "CHIDZIWO",
-      "firstname": "Pardon Tinenyasha"
-    },
-    {
-      "number": 5,
-      "surname": "COLLINS",
-      "firstname": "Owami"
-    },
-    {
-      "number": 6,
-      "surname": "HENNING",
-      "firstname": "Nkosinathi Mnqobi"
-    },
-    {
-      "number": 7,
-      "surname": "HLEZA",
-      "firstname": "Zinhle Mpilenhle Preciouse"
-    },
-    {
-      "number": 8,
-      "surname": "HLOPHE",
-      "firstname": "Siyamthanda Wisey"
-    },
-    {
-      "number": 9,
-      "surname": "KGWEDI",
-      "firstname": "Sbusiso"
-    },
-    {
-      "number": 10,
-      "surname": "KHUMALO",
-      "firstname": "Thandumusa Owethu"
-    },
-    {
-      "number": 11,
-      "surname": "KOLOBE",
-      "firstname": "Beyonce Ncobile Hope"
-    },
-    {
-      "number": 12,
-      "surname": "KOSA",
-      "firstname": "Vuyelwa Luthando"
-    },
-    {
-      "number": 13,
-      "surname": "LEDWABA",
-      "firstname": "Lethabo Simthandile"
-    },
-    {
-      "number": 14,
-      "surname": "LESHABA",
-      "firstname": "Tsiamo Relebogile"
-    },
-    {
-      "number": 15,
-      "surname": "LUFALANKA",
-      "firstname": "Japheth Ufalanka"
-    },
-    {
-      "number": 16,
-      "surname": "MABENA",
-      "firstname": "Buhlebenkosi Mant0habe Rose"
-    },
-    {
-      "number": 17,
-      "surname": "MABUNDA",
-      "firstname": "Tsakane Nkiyase Cate"
-    },
-    {
-      "number": 18,
-      "surname": "MAKWAKWA",
-      "firstname": "Oratilwe Vuyelwa"
-    },
-    {
-      "number": 19,
-      "surname": "MAMPURU",
-      "firstname": "Boikgantsho Elsie"
-    },
-    {
-      "number": 20,
-      "surname": "MANANA",
-      "firstname": "Nkosinathi Junior"
-    },
-    {
-      "number": 21,
-      "surname": "MASEKO",
-      "firstname": "Mpilo Phillemon"
-    },
-    {
-      "number": 22,
-      "surname": "MASHEGO",
-      "firstname": "Hlelolenkosi Lethabo"
-    },
-    {
-      "number": 23,
-      "surname": "MASINGA",
-      "firstname": "Thandolwethu"
-    },
-    {
-      "number": 24,
-      "surname": "MHLABA",
-      "firstname": "Grace"
-    },
-    {
-      "number": 25,
-      "surname": "MNGOMEZULU",
-      "firstname": "Lwandle Nhlanhla"
-    },
-    {
-      "number": 26,
-      "surname": "MNISI",
-      "firstname": "Philasande"
-    },
-    {
-      "number": 27,
-      "surname": "MOKOENA",
-      "firstname": "Mothekgi Sive"
-    },
-    {
-      "number": 28,
-      "surname": "MOZIBA",
-      "firstname": "Ntombikayise Lehlogonolo"
-    },
-    {
-      "number": 29,
-      "surname": "MPHAHLWA",
-      "firstname": "Minenhle Lulama"
-    },
-    {
-      "number": 30,
-      "surname": "MUKOMBWE",
-      "firstname": "Atidaishe Kelly"
-    },
-    {
-      "number": 31,
-      "surname": "NGAKE",
-      "firstname": "Tshepang Benny"
-    },
-    {
-      "number": 32,
-      "surname": "NKOSI",
-      "firstname": "Munei Khulekani Khanombuyi"
-    },
-    {
-      "number": 33,
-      "surname": "NKOSI",
-      "firstname": "Nkosingiphile Njabulo"
-    },
-    {
-      "number": 34,
-      "surname": "SELEPE +",
-      "firstname": "Merlannie Londiwe Mathapelo"
-    },
-    {
-      "number": 35,
-      "surname": "SIBANYONI",
-      "firstname": "Mbali Gratitude Agreement"
-    },
-    {
-      "number": 36,
-      "surname": "SKOSANA",
-      "firstname": "Lwandle Sandile"
-    },
-    {
-      "number": 37,
-      "surname": "SONJICA",
-      "firstname": "Peethikamva"
-    },
-    {
-      "number": 38,
-      "surname": "UWA",
-      "firstname": "Stella Udu"
-    },
-    {
-      "number": 39,
-      "surname": "WILLIAMS +",
-      "firstname": "Akeelah Courtney"
-    },
-    {
-      "number": 40,
-      "surname": "MOTAUNG",
-      "firstname": "Kefilwe"
-    }
-  ],
-  "Grade 7.3": [
-    {
-      "number": 1,
-      "surname": "MAHLANGU",
-      "firstname": "Khulubuse Sibongiseni"
-    },
-    {
-      "number": 2,
-      "surname": "MAILE",
-      "firstname": "Thapelo"
-    },
-    {
-      "number": 3,
-      "surname": "MAKOLA +",
-      "firstname": "Lydia Phetolo"
-    },
-    {
-      "number": 4,
-      "surname": "MALUNGA",
-      "firstname": "Mduduzi Kagiso Trevor"
-    },
-    {
-      "number": 5,
-      "surname": "MASANGO",
-      "firstname": "Aphile Mohau"
-    },
-    {
-      "number": 6,
-      "surname": "MASANGO",
-      "firstname": "Thandolwethu Karabo"
-    },
-    {
-      "number": 7,
-      "surname": "MASILELA",
-      "firstname": "Blessing Mvelo"
-    },
-    {
-      "number": 8,
-      "surname": "MATULUDI",
-      "firstname": "Tamedi Kgahliso Hosea"
-    },
-    {
-      "number": 10,
-      "surname": "MOTHA",
-      "firstname": "Lethokuhle Bandile"
-    },
-    {
-      "number": 11,
-      "surname": "MLOTSHWA",
-      "firstname": "Mamukelo Busani"
-    },
-    {
-      "number": 12,
-      "surname": "NTIMBA",
-      "firstname": "Blessing Ndumiso"
-    },
-    {
-      "number": 13,
-      "surname": "SHABALALA",
-      "firstname": "Bandile Jerry"
-    },
-    {
-      "number": 14,
-      "surname": "SHABANGU",
-      "firstname": "Simamukele Lungelo"
-    },
-    {
-      "number": 15,
-      "surname": "SIFUNDA",
-      "firstname": "Prince Malamulela"
-    },
-    {
-      "number": 16,
-      "surname": "SILINGILE",
-      "firstname": "Simtholile"
-    },
-    {
-      "number": 17,
-      "surname": "TABU",
-      "firstname": "Assani"
-    },
-    {
-      "number": 18,
-      "surname": "THOBOKGALE",
-      "firstname": "Tshepang Mampopelele"
-    },
-    {
-      "number": 19,
-      "surname": "THWALA",
-      "firstname": "Nqubeko Knowledge"
-    },
-    {
-      "number": 20,
-      "surname": "MABUZA",
-      "firstname": "Lindokuhle Esethu"
-    },
-    {
-      "number": 21,
-      "surname": "MABUZA",
-      "firstname": "Thakgatso"
-    },
-    {
-      "number": 22,
-      "surname": "MAHLANGU",
-      "firstname": "Amahle Siyamthanda Nompile"
-    },
-    {
-      "number": 23,
-      "surname": "MAKOFANE",
-      "firstname": "Owethu Candie Efenia"
-    },
-    {
-      "number": 24,
-      "surname": "MALAZA",
-      "firstname": "Lonwabo Basetsana"
-    },
-    {
-      "number": 25,
-      "surname": "MASHININI",
-      "firstname": "Siphesihle Charlene"
-    },
-    {
-      "number": 26,
-      "surname": "MATHIBE",
-      "firstname": "Mahlatsi Tshiamo"
-    },
-    {
-      "number": 27,
-      "surname": "MAZIBUKO",
-      "firstname": "Ofentshe Bongiwe"
-    },
-    {
-      "number": 28,
-      "surname": "MHLANGA",
-      "firstname": "Mpendulo Siyamthanda"
-    },
-    {
-      "number": 29,
-      "surname": "MHLONGO",
-      "firstname": "Zinhle Michelle"
-    },
-    {
-      "number": 30,
-      "surname": "MOTLHAMME",
-      "firstname": "Oletlile Amantle"
-    },
-    {
-      "number": 31,
-      "surname": "MSIBI",
-      "firstname": "Masesi Joyce"
-    },
-    {
-      "number": 33,
-      "surname": "NAVESS",
-      "firstname": "Mandy Thando"
-    },
-    {
-      "number": 34,
-      "surname": "NGELE",
-      "firstname": "Mogau Josephine"
-    },
-    {
-      "number": 35,
-      "surname": "NGWANE",
-      "firstname": "Tsakane"
-    },
-    {
-      "number": 36,
-      "surname": "NKABINDE",
-      "firstname": "Nkosenhle Greatness"
-    },
-    {
-      "number": 37,
-      "surname": "NYOSI",
-      "firstname": "Lethu"
-    },
-    {
-      "number": 38,
-      "surname": "RANGWAGA",
-      "firstname": "Tshepiso Ngwatsipane"
-    },
-    {
-      "number": 39,
-      "surname": "SENOELO",
-      "firstname": "Buang Emihle"
-    },
-    {
-      "number": 40,
-      "surname": "SHIVITI",
-      "firstname": "Graca"
-    },
-    {
-      "number": 41,
-      "surname": "MMAGAPA",
-      "firstname": "Mahlatse Thato"
-    }
   ]
-};
+};
+
