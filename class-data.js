@@ -1,9 +1,412 @@
 window.CLASS_DATA = {
   "Grade R Seashell": [],
   "Grade R Starfish": [],
-  "Grade 1.1": [],
-  "Grade 1.2": [],
-  "Grade 1.3": [],
+  "Grade 1.1": [
+    {
+      "number": 1,
+      "surname": "ABOSE",
+      "firstname": "Fires"
+    },
+    {
+      "number": 2,
+      "surname": "CHANAKILA",
+      "firstname": "David"
+    },
+    {
+      "number": 3,
+      "surname": "CHIRINGA",
+      "firstname": "Kaylea"
+    },
+    {
+      "number": 4,
+      "surname": "HASSEN",
+      "firstname": "Sade"
+    },
+    {
+      "number": 5,
+      "surname": "HLOPE",
+      "firstname": "Lwandle"
+    },
+    {
+      "number": 6,
+      "surname": "KGAWANE",
+      "firstname": "Ziphozonke"
+    },
+    {
+      "number": 7,
+      "surname": "KHUMALO",
+      "firstname": "Njabulo"
+    },
+    {
+      "number": 8,
+      "surname": "MAEPA",
+      "firstname": "Oratile"
+    },
+    {
+      "number": 9,
+      "surname": "MAHLOBO",
+      "firstname": "Melokuhle"
+    },
+    {
+      "number": 10,
+      "surname": "MAKUNA",
+      "firstname": "Buntle"
+    },
+    {
+      "number": 11,
+      "surname": "MASANGO",
+      "firstname": "Mnqobi"
+    },
+    {
+      "number": 12,
+      "surname": "MASHABELA",
+      "firstname": "Omolebmo"
+    },
+    {
+      "number": 13,
+      "surname": "MATIKINYE",
+      "firstname": "Hobab"
+    },
+    {
+      "number": 14,
+      "surname": "MATSHIANA",
+      "firstname": "Noxolo"
+    },
+    {
+      "number": 15,
+      "surname": "MBUYANE",
+      "firstname": "Ayabonga"
+    },
+    {
+      "number": 16,
+      "surname": "MNISI",
+      "firstname": "Jivanté"
+    },
+    {
+      "number": 17,
+      "surname": "MODISAKENG",
+      "firstname": "Grace"
+    },
+    {
+      "number": 18,
+      "surname": "MOKOENA",
+      "firstname": "Mcebisi"
+    },
+    {
+      "number": 19,
+      "surname": "MOYO",
+      "firstname": "Kaboentle"
+    },
+    {
+      "number": 20,
+      "surname": "NHLEKO",
+      "firstname": "Amahle"
+    },
+    {
+      "number": 21,
+      "surname": "NTSHAGASE",
+      "firstname": "Nyasha"
+    },
+    {
+      "number": 22,
+      "surname": "OLUBIYI",
+      "firstname": "Fininfoluwa"
+    },
+    {
+      "number": 23,
+      "surname": "RAMPEDI",
+      "firstname": "Lerumo"
+    },
+    {
+      "number": 24,
+      "surname": "SELEPE",
+      "firstname": "Takatso"
+    },
+    {
+      "number": 25,
+      "surname": "SILUMSA",
+      "firstname": "Amlonde"
+    },
+    {
+      "number": 26,
+      "surname": "SKOSANA",
+      "firstname": "Zanokuhle"
+    },
+    {
+      "number": 27,
+      "surname": "TSHABALALA",
+      "firstname": "Siyabonga"
+    }
+  ],
+  "Grade 1.2": [
+    {
+      "number": 1,
+      "surname": "ABZA",
+      "firstname": "Menia"
+    },
+    {
+      "number": 2,
+      "surname": "CHILOANE",
+      "firstname": "Alwande"
+    },
+    {
+      "number": 3,
+      "surname": "GAMEDE",
+      "firstname": "Melokuhle"
+    },
+    {
+      "number": 4,
+      "surname": "HELISO",
+      "firstname": "Zetseal"
+    },
+    {
+      "number": 5,
+      "surname": "JOLAOSO",
+      "firstname": "Judah"
+    },
+    {
+      "number": 6,
+      "surname": "KHAGAYI",
+      "firstname": "Ndalwenhle"
+    },
+    {
+      "number": 7,
+      "surname": "LIYANE",
+      "firstname": "Kamogelo"
+    },
+    {
+      "number": 8,
+      "surname": "MAHLANGU",
+      "firstname": "Alakhe"
+    },
+    {
+      "number": 9,
+      "surname": "MAHLOBO",
+      "firstname": "Siyabonga"
+    },
+    {
+      "number": 10,
+      "surname": "MANGANI",
+      "firstname": "Takunda"
+    },
+    {
+      "number": 11,
+      "surname": "MASETE",
+      "firstname": "Nomthandazo"
+    },
+    {
+      "number": 12,
+      "surname": "MASHILE",
+      "firstname": "Princess"
+    },
+    {
+      "number": 13,
+      "surname": "MATLATJI",
+      "firstname": "Lethabo"
+    },
+    {
+      "number": 14,
+      "surname": "MAWELA",
+      "firstname": "Kagiso"
+    },
+    {
+      "number": 15,
+      "surname": "MDLULI",
+      "firstname": "Jane"
+    },
+    {
+      "number": 16,
+      "surname": "MNISI",
+      "firstname": "Nhlakanipho"
+    },
+    {
+      "number": 17,
+      "surname": "MOKABANE",
+      "firstname": "Bophelo"
+    },
+    {
+      "number": 18,
+      "surname": "MONYELA",
+      "firstname": "Shiko"
+    },
+    {
+      "number": 19,
+      "surname": "MULANGA",
+      "firstname": "Shadia"
+    },
+    {
+      "number": 20,
+      "surname": "NKONDE",
+      "firstname": "Siyabulela"
+    },
+    {
+      "number": 21,
+      "surname": "NYALISA",
+      "firstname": "Mvemba"
+    },
+    {
+      "number": 22,
+      "surname": "PHAKANE",
+      "firstname": "Tshegofatso"
+    },
+    {
+      "number": 23,
+      "surname": "SAYED",
+      "firstname": "Nedia"
+    },
+    {
+      "number": 24,
+      "surname": "SHABANGU",
+      "firstname": "Simelokuhle"
+    },
+    {
+      "number": 25,
+      "surname": "SITHOLE",
+      "firstname": "Akani"
+    },
+    {
+      "number": 26,
+      "surname": "TEGENYE",
+      "firstname": "Tsion"
+    },
+    {
+      "number": 27,
+      "surname": "XABA",
+      "firstname": "Melokuhle"
+    }
+  ],
+  "Grade 1.3": [
+    {
+      "number": 1,
+      "surname": "BILA",
+      "firstname": "Rifumo"
+    },
+    {
+      "number": 2,
+      "surname": "CHIRINGA",
+      "firstname": "Kayden"
+    },
+    {
+      "number": 3,
+      "surname": "GORO",
+      "firstname": "Mufaro"
+    },
+    {
+      "number": 4,
+      "surname": "HLATSHWAYO",
+      "firstname": "Mrishan"
+    },
+    {
+      "number": 5,
+      "surname": "KENNY",
+      "firstname": "Wenzokuhle"
+    },
+    {
+      "number": 6,
+      "surname": "KHOLOPHA",
+      "firstname": "Rofhiwa"
+    },
+    {
+      "number": 7,
+      "surname": "MADONSELA",
+      "firstname": "Sphesihle"
+    },
+    {
+      "number": 8,
+      "surname": "MAHLANGU",
+      "firstname": "Nhlosokuhle"
+    },
+    {
+      "number": 9,
+      "surname": "MAKUA",
+      "firstname": "Naledi"
+    },
+    {
+      "number": 10,
+      "surname": "MAREYA",
+      "firstname": "Kimberly"
+    },
+    {
+      "number": 11,
+      "surname": "MASHABATHAKGA",
+      "firstname": "Olive"
+    },
+    {
+      "number": 12,
+      "surname": "MASHILO",
+      "firstname": "Bontle"
+    },
+    {
+      "number": 13,
+      "surname": "MATSEBE",
+      "firstname": "Liyema"
+    },
+    {
+      "number": 14,
+      "surname": "MBAMBO",
+      "firstname": "Hlelolwenkosi"
+    },
+    {
+      "number": 15,
+      "surname": "MLAMBO",
+      "firstname": "Siphesihle"
+    },
+    {
+      "number": 16,
+      "surname": "MODISAKENG",
+      "firstname": "David"
+    },
+    {
+      "number": 17,
+      "surname": "MOKOENA",
+      "firstname": "Langelihle"
+    },
+    {
+      "number": 18,
+      "surname": "MOTAUNG",
+      "firstname": "Libby"
+    },
+    {
+      "number": 19,
+      "surname": "NDINISA",
+      "firstname": "Kamvelihle"
+    },
+    {
+      "number": 20,
+      "surname": "NKOSI",
+      "firstname": "Alibongwe"
+    },
+    {
+      "number": 21,
+      "surname": "NZIMANDE",
+      "firstname": "Nondumiso"
+    },
+    {
+      "number": 22,
+      "surname": "PHATLANE",
+      "firstname": "Mothekgi"
+    },
+    {
+      "number": 23,
+      "surname": "SEKGOBELA",
+      "firstname": "Thabiso"
+    },
+    {
+      "number": 24,
+      "surname": "SILINDA",
+      "firstname": "Hlelokuhle"
+    },
+    {
+      "number": 25,
+      "surname": "SKOSANA",
+      "firstname": "Leano"
+    },
+    {
+      "number": 26,
+      "surname": "TINORWIRASHE",
+      "firstname": "Justin"
+    }
+  ],
   "Grade 2.1": [
     {
       "number": 1,
