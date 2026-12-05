@@ -32,6 +32,16 @@
   .status.ok{display:block;background:#ecfdf5;color:var(--ok);border:1px solid #a7f3d0;}
   .status.err{display:block;background:#fef2f2;color:var(--err);border:1px solid #fecaca;}
   #gate{display:none;}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;}
+  .tab{font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--brand-dark);cursor:pointer;}
+  .tab.on{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .item{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:11px 14px;margin-bottom:8px;cursor:pointer;}
+  .item:hover{background:#f1f5ff;}
+  .item .t{font-weight:700;overflow-wrap:anywhere;} .item .m{font-size:13px;color:var(--faint);overflow-wrap:anywhere;}
+  .detail pre{white-space:pre-wrap;font:inherit;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;}
+  .detail a.dl{display:inline-block;margin:4px 8px 4px 0;color:var(--brand-dark);font-weight:700;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .btn.danger{background:#fff;color:var(--err);border-color:#fecaca;}
 </style>
 </head>
 <body>
@@ -43,6 +53,13 @@
   </header>
 
   <div class="panel" id="gate"></div>
+
+  <div class="tabs" id="tabs"><button class="tab on" type="button" data-tab="compose">Compose</button><button class="tab" type="button" data-tab="sent">Sent folder</button></div>
+
+  <div class="panel" id="sent" style="display:none">
+    <div id="sentList"></div>
+    <div class="detail" id="sentDetail" style="display:none"></div>
+  </div>
 
   <div class="panel" id="main">
     <label for="to">To <span class="hint">(separate several addresses with commas, up to 20)</span></label>
@@ -124,12 +141,66 @@
       .then(function(x){
         if (x.status === 401) throw new Error("Please log in on the teacher dashboard first, then try again.");
         if (!x.ok) throw new Error((x.j && x.j.error) || "The email could not be sent.");
-        setStatus("Email sent to " + to.join(", ") + (files.length ? " with " + files.length + (files.length === 1 ? " attachment." : " attachments.") : "."), "ok");
+        var msg = "Email sent to " + to.join(", ") + (files.length ? " with " + files.length + (files.length === 1 ? " attachment." : " attachments.") : ".");
+        setStatus(x.j && x.j.saved === false ? msg + " It was sent, but could not be saved to your Sent folder." : msg + " A copy is in your Sent folder.", "ok");
         $("to").value = $("cc").value = $("subject").value = $("message").value = ""; files = []; renderFiles();
       })
       .catch(function(e){ setStatus((e && e.message) || "The email could not be sent.", "err"); })
       .then(function(){ btn.disabled = false; });
   });
+
+  /* ---------- Sent folder ---------- */
+  function fmtDate(iso){ var d = new Date(iso); return isNaN(d.getTime()) ? "" : d.toLocaleString([], { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" }); }
+  function showTab(name){
+    $("main").style.display = name === "compose" ? "" : "none";
+    $("sent").style.display = name === "sent" ? "" : "none";
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){ b.classList.toggle("on", b.getAttribute("data-tab") === name); });
+    if (name === "sent") loadSent();
+  }
+  $("tabs").addEventListener("click", function(ev){ var b = ev.target.closest ? ev.target.closest("[data-tab]") : null; if (b) showTab(b.getAttribute("data-tab")); });
+  function loadSent(){
+    $("sentDetail").style.display = "none"; $("sentList").style.display = "";
+    $("sentList").innerHTML = '<p class="hint">Loading your sent emails…</p>';
+    fetch("/api/email/sent", { credentials: "include" }).then(function(r){
+      if (r.status === 401) throw new Error("Please log in on the teacher dashboard first.");
+      if (!r.ok) throw new Error("Could not load your sent emails.");
+      return r.json();
+    }).then(function(j){
+      var rows = (j && j.rows) || [];
+      if (!rows.length){ $("sentList").innerHTML = '<p class="hint">No sent emails yet. Emails you send are saved here, with their attachments.</p>'; return; }
+      $("sentList").innerHTML = '<p class="hint">' + rows.length + (rows.length === 1 ? ' sent email' : ' sent emails') + '</p>' + rows.map(function(r){
+        var n = (r.attachments || []).length;
+        return '<div class="item" data-open="' + esc(r.id) + '"><div><div class="t">' + esc(r.subject || "(no subject)") + '</div><div class="m">To ' + esc((r.to_addrs || []).join(", ")) + ' · ' + esc(fmtDate(r.created_at)) + (n ? ' · 📎 ' + n : '') + '</div></div><span class="hint">Open</span></div>';
+      }).join("");
+    }).catch(function(e){ $("sentList").innerHTML = '<p class="hint" style="color:#b91c1c">' + esc(e.message) + '</p>'; });
+  }
+  $("sentList").addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest("[data-open]") : null; if (!b) return;
+    openSent(b.getAttribute("data-open"));
+  });
+  function openSent(id){
+    fetch("/api/email/sent/" + encodeURIComponent(id), { credentials: "include" }).then(function(r){
+      if (!r.ok) throw new Error("Could not open that email."); return r.json();
+    }).then(function(j){
+      var r = j.row, d = $("sentDetail");
+      var atts = (r.attachments || []).map(function(a, i){
+        return '<a class="dl" href="/api/email/sent/' + encodeURIComponent(r.id) + '/attachment/' + i + '">📎 ' + esc(a.name) + ' (' + fmtSize(a.size) + ')</a>';
+      }).join("");
+      d.innerHTML = '<button class="btn ghost" type="button" id="backList">← Back to the list</button>' +
+        '<h3 style="margin:14px 0 4px">' + esc(r.subject || "(no subject)") + '</h3>' +
+        '<p class="hint">To: ' + esc((r.to_addrs || []).join(", ")) + (r.cc_addrs && r.cc_addrs.length ? '<br>CC: ' + esc(r.cc_addrs.join(", ")) : '') + '<br>Sent: ' + esc(fmtDate(r.created_at)) + '</p>' +
+        (atts ? '<div>' + atts + '</div>' : '') + '<pre>' + esc(r.body_text || "") + '</pre>' +
+        '<div class="row"><button class="btn" type="button" id="reuse">Use as a new email</button><button class="btn danger" type="button" id="delSent">Delete</button></div>' +
+        '<p class="hint" style="margin-top:8px">“Use as a new email” copies the addresses, subject and message. Attach the files again if you need them.</p>';
+      $("sentList").style.display = "none"; d.style.display = "";
+      $("backList").onclick = loadSent;
+      $("reuse").onclick = function(){ $("to").value = (r.to_addrs || []).join(", "); $("cc").value = (r.cc_addrs || []).join(", "); $("subject").value = r.subject || ""; $("message").value = r.body_text || ""; files = []; renderFiles(); setStatus(""); showTab("compose"); };
+      $("delSent").onclick = function(){
+        if (!window.confirm("Delete this saved email and its attachments? This cannot be undone.")) return;
+        fetch("/api/email/sent/" + encodeURIComponent(r.id), { method: "DELETE", credentials: "include" }).then(function(x){ if (!x.ok) throw new Error(); loadSent(); }).catch(function(){ window.alert("Could not delete it."); });
+      };
+    }).catch(function(e){ window.alert((e && e.message) || "Could not open that email."); });
+  }
   fetch("/api/auth/teacher/session", { credentials: "include" })
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(j){

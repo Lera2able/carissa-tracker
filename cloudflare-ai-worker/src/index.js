@@ -2163,6 +2163,98 @@ function emailErrorStatus(code) {
   return 502;
 }
 
+// ---- Sent email folder (history + attachment files) ----
+const EMAIL_BUCKET = "email-attachments";
+let emailBucketReady = false;
+async function ensureEmailBucket(env) {
+  if (emailBucketReady) return;
+  try {
+    await fetch(`${getSupabaseUrl(env)}/storage/v1/bucket`, {
+      method: "POST",
+      headers: { apikey: getServiceRoleKey(env), Authorization: `Bearer ${getServiceRoleKey(env)}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ id: EMAIL_BUCKET, name: EMAIL_BUCKET, public: false }),
+    });
+  } catch (_e) { /* bucket usually exists already */ }
+  emailBucketReady = true;
+}
+function emailStorageHeaders(env, contentType) {
+  const h = { apikey: getServiceRoleKey(env), Authorization: `Bearer ${getServiceRoleKey(env)}` };
+  if (contentType) h["Content-Type"] = contentType;
+  return h;
+}
+function safeStorageName(name) {
+  return String(name || "file").replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 120) || "file";
+}
+async function saveSentEmail(env, { id, email, name, to, cc, subject, text, files }) {
+  await ensureEmailBucket(env);
+  const attachments = [];
+  for (let i = 0; i < files.length; i += 1) {
+    const f = files[i];
+    const path = `${id}/${i}-${safeStorageName(f.filename)}`;
+    const resp = await fetch(`${getSupabaseUrl(env)}/storage/v1/object/${EMAIL_BUCKET}/${path}`, {
+      method: "POST",
+      headers: { ...emailStorageHeaders(env, f.type || "application/octet-stream"), "x-upsert": "true" },
+      body: f.bytes,
+    });
+    if (!resp.ok) throw new Error(`attachment upload failed: ${resp.status}`);
+    attachments.push({ name: f.filename, type: f.type, size: f.bytes.length, path });
+  }
+  await supabasePost(env, "carissa_sent_emails", {
+    id, teacher_email: email, teacher_name: name || null, to_addrs: to, cc_addrs: cc,
+    subject, body_text: text, attachments, status: "sent",
+  }, "return=minimal");
+  return attachments;
+}
+async function handleSentEmailsList(request, env, corsOrigin) {
+  const auth = await requireTeacher(request, env, corsOrigin);
+  if (!auth.ok) return auth.res;
+  const email = String(auth.session.email || "").trim().toLowerCase();
+  const rows = await supabaseGet(env, "carissa_sent_emails", {
+    select: "id,to_addrs,cc_addrs,subject,attachments,created_at",
+    teacher_email: `eq.${email}`,
+    order: "created_at.desc",
+    limit: "300",
+  });
+  return jsonResponse({ rows: Array.isArray(rows) ? rows : [] }, 200, corsOrigin);
+}
+async function getOwnSentEmail(env, email, id) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const rows = await supabaseGet(env, "carissa_sent_emails", { select: "*", id: `eq.${id}`, teacher_email: `eq.${email}`, limit: "1" });
+  return Array.isArray(rows) && rows.length ? rows[0] : null;
+}
+async function handleSentEmailGet(request, env, corsOrigin, id) {
+  const auth = await requireTeacher(request, env, corsOrigin);
+  if (!auth.ok) return auth.res;
+  const row = await getOwnSentEmail(env, String(auth.session.email || "").trim().toLowerCase(), id);
+  if (!row) return jsonResponse({ error: "Email not found." }, 404, corsOrigin);
+  return jsonResponse({ row }, 200, corsOrigin);
+}
+async function handleSentEmailAttachment(request, env, corsOrigin, id, index) {
+  const auth = await requireTeacher(request, env, corsOrigin);
+  if (!auth.ok) return auth.res;
+  const row = await getOwnSentEmail(env, String(auth.session.email || "").trim().toLowerCase(), id);
+  const att = row && Array.isArray(row.attachments) ? row.attachments[Number(index)] : null;
+  if (!att) return jsonResponse({ error: "Attachment not found." }, 404, corsOrigin);
+  const resp = await fetch(`${getSupabaseUrl(env)}/storage/v1/object/${EMAIL_BUCKET}/${att.path}`, { headers: emailStorageHeaders(env) });
+  if (!resp.ok) return jsonResponse({ error: "The file could not be found." }, 404, corsOrigin);
+  const headers = new Headers({ "access-control-allow-origin": corsOrigin, "access-control-allow-credentials": "true" });
+  headers.set("Content-Type", att.type || "application/octet-stream");
+  headers.set("Content-Disposition", `attachment; filename="${safeStorageName(att.name)}"`);
+  return new Response(resp.body, { status: 200, headers });
+}
+async function handleSentEmailDelete(request, env, corsOrigin, id) {
+  const auth = await requireTeacher(request, env, corsOrigin);
+  if (!auth.ok) return auth.res;
+  const email = String(auth.session.email || "").trim().toLowerCase();
+  const row = await getOwnSentEmail(env, email, id);
+  if (!row) return jsonResponse({ error: "Email not found." }, 404, corsOrigin);
+  for (const att of Array.isArray(row.attachments) ? row.attachments : []) {
+    try { await fetch(`${getSupabaseUrl(env)}/storage/v1/object/${EMAIL_BUCKET}/${att.path}`, { method: "DELETE", headers: emailStorageHeaders(env) }); } catch (_e) {}
+  }
+  await supabaseDelete(env, "carissa_sent_emails", { id: `eq.${id}`, teacher_email: `eq.${email}` });
+  return jsonResponse({ ok: true }, 200, corsOrigin);
+}
+
 // Decode a base64 attachment into real bytes so the file is sent as binary.
 // Accepts plain base64, URL-safe base64 and "data:...;base64," prefixes, ignores whitespace.
 function decodeAttachmentBase64(input) {
@@ -2260,6 +2352,7 @@ async function handleEmailSend(request, env, corsOrigin) {
     message.replyTo = replyTo;
   }
 
+  const keptFiles = [];
   if (Array.isArray(body.attachments) && body.attachments.length) {
     if (body.attachments.length > MAX_EMAIL_ATTACHMENTS) {
       return jsonResponse({ error: `A maximum of ${MAX_EMAIL_ATTACHMENTS} attachments is allowed.` }, 400, corsOrigin);
@@ -2290,13 +2383,21 @@ async function handleEmailSend(request, env, corsOrigin) {
         return jsonResponse({ error: "The attachments are too big together. Please keep them to about 3.5 MB in total." }, 400, corsOrigin);
       }
       sanitized.push({ filename, type, content: bytes.buffer, disposition: "attachment" });
+      keptFiles.push({ filename, type, bytes });
     }
     if (sanitized.length) message.attachments = sanitized;
   }
 
   try {
     const result = await env.EMAIL.send(message);
-    return jsonResponse({ success: true, messageId: result?.messageId || null, to, from: fromAddress }, 200, corsOrigin);
+    let saved = false;
+    try {
+      await saveSentEmail(env, { id: crypto.randomUUID(), email: sessionEmail, name: teacherName, to, cc, subject, text: text || "", files: keptFiles });
+      saved = true;
+    } catch (saveErr) {
+      console.error("Could not save sent email to the folder:", saveErr?.message || saveErr);
+    }
+    return jsonResponse({ success: true, saved, messageId: result?.messageId || null, to, from: fromAddress }, 200, corsOrigin);
   } catch (error) {
     return jsonResponse(
       { success: false, error: error?.message || "Email sending failed.", code: error?.code || null },
@@ -3997,6 +4098,25 @@ export default {
       } catch (error) {
         return jsonResponse({ error: error?.message || "Email send failed" }, 500, corsOrigin);
       }
+    }
+    if (url.pathname === "/api/email/sent") {
+      if (request.method !== "GET") return jsonResponse({ error: "Method not allowed" }, 405, corsOrigin);
+      try { return await handleSentEmailsList(request, env, corsOrigin); }
+      catch (error) { return jsonResponse({ error: error?.message || "Could not load sent emails" }, 500, corsOrigin); }
+    }
+    const sentAttMatch = url.pathname.match(/^\/api\/email\/sent\/([^/]+)\/attachment\/(\d+)$/);
+    if (sentAttMatch) {
+      if (request.method !== "GET") return jsonResponse({ error: "Method not allowed" }, 405, corsOrigin);
+      try { return await handleSentEmailAttachment(request, env, corsOrigin, sentAttMatch[1], sentAttMatch[2]); }
+      catch (error) { return jsonResponse({ error: error?.message || "Could not load attachment" }, 500, corsOrigin); }
+    }
+    const sentMatch = url.pathname.match(/^\/api\/email\/sent\/([^/]+)$/);
+    if (sentMatch) {
+      try {
+        if (request.method === "GET") return await handleSentEmailGet(request, env, corsOrigin, sentMatch[1]);
+        if (request.method === "DELETE") return await handleSentEmailDelete(request, env, corsOrigin, sentMatch[1]);
+        return jsonResponse({ error: "Method not allowed" }, 405, corsOrigin);
+      } catch (error) { return jsonResponse({ error: error?.message || "Sent email request failed" }, 500, corsOrigin); }
     }
     if (url.pathname === "/api/email/inbox") {
       if (request.method !== "GET") return jsonResponse({ error: "Method not allowed" }, 405, corsOrigin);
