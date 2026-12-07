@@ -56,11 +56,17 @@
 
   <div class="panel" id="gate"></div>
 
-  <div class="tabs" id="tabs"><button class="tab on" type="button" data-tab="compose">Compose</button><button class="tab" type="button" data-tab="sent">Sent folder</button></div>
+  <div class="tabs" id="tabs"><button class="tab on" type="button" data-tab="compose">Compose</button><button class="tab" type="button" data-tab="sent">Sent folder</button><button class="tab" type="button" data-tab="trail" id="trailTab" style="display:none">Email trail (admin)</button></div>
 
   <div class="panel" id="sent" style="display:none">
     <div id="sentList"></div>
     <div class="detail" id="sentDetail" style="display:none"></div>
+  </div>
+
+  <div class="panel" id="trail" style="display:none">
+    <p class="hint" style="margin-top:0">Every email sent from the website by any educator is recorded here, with who sent it, when, to whom, and what was attached. Educators cannot delete these records.</p>
+    <input type="text" id="trailQ" placeholder="Search by educator, recipient or subject" autocomplete="off"/>
+    <div id="trailList" style="margin-top:12px"></div>
   </div>
 
   <div class="panel" id="main">
@@ -177,9 +183,39 @@
   function showTab(name){
     $("main").style.display = name === "compose" ? "" : "none";
     $("sent").style.display = name === "sent" ? "" : "none";
+    $("trail").style.display = name === "trail" ? "" : "none";
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){ b.classList.toggle("on", b.getAttribute("data-tab") === name); });
     if (name === "sent") loadSent();
+    if (name === "trail") loadTrail();
   }
+  /* ---------- Email trail (admins only) ---------- */
+  var trailRows = [];
+  function renderTrail(){
+    var q = ($("trailQ").value || "").trim().toLowerCase();
+    var rows = trailRows.filter(function(r){
+      return !q || [r.sent_by_name, r.sent_by_email, (r.to_addrs || []).join(" "), (r.cc_addrs || []).join(" "), r.subject].join(" ").toLowerCase().indexOf(q) !== -1;
+    });
+    if (!rows.length){ $("trailList").innerHTML = '<p class="hint">' + (trailRows.length ? "Nothing matches that search." : "No emails have been sent yet.") + '</p>'; return; }
+    $("trailList").innerHTML = '<p class="hint">' + rows.length + (rows.length === 1 ? ' email' : ' emails') + (trailRows.length === 500 ? ' (showing the latest 500)' : '') + '</p>' + rows.map(function(r){
+      var atts = (r.attachment_names || []);
+      return '<details class="item" style="display:block;cursor:default"><summary style="cursor:pointer;list-style:none"><div class="t">' + (r.status === "failed" ? '⚠️ NOT SENT · ' : '') + esc(r.subject || "(no subject)") + '</div>' +
+        '<div class="m">' + esc(fmtDate(r.created_at)) + ' · by ' + esc(r.sent_by_name || r.sent_by_email) + ' (' + esc(r.sent_by_email) + ') · to ' + esc((r.to_addrs || []).join(", ")) + (atts.length ? ' · 📎 ' + atts.length : '') + '</div></summary>' +
+        '<div style="margin-top:10px;font-size:13px;color:#475569">' +
+        (r.cc_addrs && r.cc_addrs.length ? 'CC: ' + esc(r.cc_addrs.join(", ")) + '<br>' : '') +
+        'Replies to: ' + esc(r.reply_to || "—") + (r.ip ? '<br>From network address: ' + esc(r.ip) : '') +
+        (atts.length ? '<br>Attachments: ' + esc(atts.join(", ")) : '') + (r.error ? '<br><b style="color:#b91c1c">Error: ' + esc(r.error) + '</b>' : '') + '</div>' +
+        '<div class="detail"><pre>' + esc(r.body_text || "") + '</pre></div></details>';
+    }).join("");
+  }
+  function loadTrail(){
+    $("trailList").innerHTML = '<p class="hint">Loading the email trail…</p>';
+    fetch("/api/email/log", { credentials: "include" }).then(function(r){
+      if (!r.ok) throw new Error("Could not load the email trail.");
+      return r.json();
+    }).then(function(j){ trailRows = (j && j.rows) || []; renderTrail(); })
+      .catch(function(e){ $("trailList").innerHTML = '<p class="hint" style="color:#b91c1c">' + esc(e.message) + '</p>'; });
+  }
+  $("trailQ").addEventListener("input", renderTrail);
   $("tabs").addEventListener("click", function(ev){ var b = ev.target.closest ? ev.target.closest("[data-tab]") : null; if (b) showTab(b.getAttribute("data-tab")); });
   function loadSent(){
     $("sentDetail").style.display = "none"; $("sentList").style.display = "";
@@ -236,6 +272,7 @@
       $("sig").value = saved.sig != null ? saved.sig : ["Kind regards,", fullName, "Carissa Primary School", "Tel: 013 656 1286", "info@carissaprimary.co.za"].filter(Boolean).join("\n");
       if (saved.useSig === false) $("useSig").checked = false;
       $("who").textContent = "Sending as " + fullName + " · from the school address";
+      fetch("/api/email/log", { credentials: "include" }).then(function(r){ if (r.ok) $("trailTab").style.display = ""; }).catch(function(){});
     }).catch(function(){});
 })();
 </script>
