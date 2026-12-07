@@ -42,6 +42,8 @@
   .detail a.dl{display:inline-block;margin:4px 8px 4px 0;color:var(--brand-dark);font-weight:700;}
   .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
   .btn.danger{background:#fff;color:var(--err);border-color:#fecaca;}
+  label.chk{display:flex;align-items:center;gap:8px;font-weight:600;margin-top:8px;cursor:pointer;}
+  label.chk input{width:18px;height:18px;}
 </style>
 </head>
 <body>
@@ -71,12 +73,20 @@
     <label for="message">Message</label>
     <textarea id="message"></textarea>
 
+    <label for="sig">Email signature <span class="hint">(added under your message, you can change it)</span></label>
+    <textarea id="sig" style="min-height:120px" placeholder="Kind regards,&#10;Your name&#10;Carissa Primary School"></textarea>
+    <label class="chk"><input type="checkbox" id="useSig" checked/> Add this signature to my emails</label>
+
+    <label for="replyTo">Send replies to <span class="hint">(optional)</span></label>
+    <input type="email" id="replyTo" autocomplete="off" placeholder="your.own.email@gmail.com"/>
+    <p class="hint" style="margin:6px 0 0">This is where the answers to your email will go, usually your own email address. If you leave it empty, replies go to the school address (admin@carissaprimary.co.za).</p>
+
     <label>Attachments <span class="hint">(about 3.5 MB in total, for example Word, PDF or pictures)</span></label>
     <input type="file" id="file" multiple style="display:none"/>
     <button class="btn ghost" type="button" id="attach">📎 Attach files</button>
     <div class="files" id="files"></div>
 
-    <p class="hint">Your email is sent from the school address under your name. Replies come to your own email address.</p>
+    <p class="hint">Your email is sent from the school address under your name.</p>
     <button class="btn" type="button" id="send" style="width:100%">Send email</button>
     <div class="status" id="status" role="status" aria-live="polite"></div>
   </div>
@@ -129,13 +139,26 @@
     var b = ev.target.closest ? ev.target.closest("[data-rm]") : null; if (!b) return;
     files.splice(Number(b.getAttribute("data-rm")), 1); renderFiles();
   });
+  var sessionEmail = "";
+  function choicesKey(){ return "carissa_email_prefs_" + sessionEmail; }
+  function loadChoices(){
+    try{ return JSON.parse(window.localStorage.getItem(choicesKey()) || "{}") || {}; }catch(e){ return {}; }
+  }
+  function rememberChoices(){
+    try{ window.localStorage.setItem(choicesKey(), JSON.stringify({ replyTo: $("replyTo").value.trim(), sig: $("sig").value, useSig: $("useSig").checked })); }catch(e){}
+  }
   function list(v){ return String(v || "").split(/[,;\s]+/).map(function(s){ return s.trim(); }).filter(Boolean); }
   $("send").addEventListener("click", function(){
     var to = list($("to").value), cc = list($("cc").value), subject = $("subject").value.trim(), message = $("message").value.trim();
     if (!to.length || !subject || !message){ setStatus("Please fill in To, Subject and Message.", "err"); return; }
+    var replyTo = $("replyTo").value.trim();
+    if (replyTo && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(replyTo)){ setStatus("The reply address does not look right. Please check it, or leave it empty.", "err"); return; }
+    rememberChoices();
+    var sig = $("useSig").checked ? $("sig").value.replace(/\s+$/, "") : "";
+    if (sig) message = message + "\n\n" + sig;
     var btn = $("send"); btn.disabled = true; setStatus("Sending…");
     fetch("/api/email/send", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ to: to, cc: cc, subject: subject, text: message, html: esc(message).replace(/\n/g, "<br>"),
+      body: JSON.stringify({ to: to, cc: cc, subject: subject, replyTo: replyTo, text: message, html: esc(message).replace(/\n/g, "<br>"),
         attachments: files.map(function(f){ return { filename: f.name, contentType: f.type, size: f.size, content: f.content }; }) }) })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, status: r.status, j: j }; }); })
       .then(function(x){
@@ -206,7 +229,13 @@
     .then(function(j){
       var s = j && j.session;
       if (!s){ $("main").style.display = "none"; var g = $("gate"); g.style.display = "block"; g.innerHTML = "<b>Please log in first.</b><br>Open the <a href=\"./\">teacher dashboard</a>, log in, then come back to send an email."; return; }
-      $("who").textContent = "Sending as " + [s.first_name, s.surname].filter(Boolean).join(" ") + " · replies go to " + s.email;
+      var fullName = [s.first_name, s.surname].filter(Boolean).join(" ");
+      sessionEmail = String(s.email || "").trim().toLowerCase();
+      var saved = loadChoices();
+      $("replyTo").value = saved.replyTo != null ? saved.replyTo : sessionEmail;
+      $("sig").value = saved.sig != null ? saved.sig : ["Kind regards,", fullName, "Carissa Primary School", "Tel: 013 656 1286", "admin@carissaprimary.co.za"].filter(Boolean).join("\n");
+      if (saved.useSig === false) $("useSig").checked = false;
+      $("who").textContent = "Sending as " + fullName + " · from the school address";
     }).catch(function(){});
 })();
 </script>
