@@ -2205,6 +2205,39 @@ async function saveSentEmail(env, { id, email, name, to, cc, subject, text, file
   }, "return=minimal");
   return attachments;
 }
+// Email trail: an append-only record of every email sent (or attempted) from the
+// website. Teachers cannot delete it; only admins can read it.
+async function logEmailAudit(env, request, entry) {
+  try {
+    await supabasePost(env, "carissa_email_audit", {
+      sent_by_email: entry.email,
+      sent_by_name: entry.name || null,
+      to_addrs: entry.to || [],
+      cc_addrs: entry.cc || [],
+      reply_to: entry.replyTo || null,
+      subject: String(entry.subject || "").slice(0, 500),
+      body_text: String(entry.text || "").slice(0, 20000),
+      attachment_names: entry.attachmentNames || [],
+      status: entry.status,
+      error: entry.error ? String(entry.error).slice(0, 500) : null,
+      ip: request.headers.get("CF-Connecting-IP") || null,
+    }, "return=minimal");
+  } catch (e) {
+    console.error("Could not write the email trail:", e?.message || e);
+  }
+}
+async function handleEmailLog(request, env, corsOrigin) {
+  const auth = await requireTeacher(request, env, corsOrigin);
+  if (!auth.ok) return auth.res;
+  const email = String(auth.session.email || "").trim().toLowerCase();
+  const isAdmin = (await getAdminAllowedEmails(env)).includes(email);
+  if (!isAdmin) return jsonResponse({ error: "Only an admin can see the email trail." }, 403, corsOrigin);
+  const params = { select: "*", order: "created_at.desc", limit: "500" };
+  const who = String(new URL(request.url).searchParams.get("teacher") || "").trim().toLowerCase();
+  if (who && /^[^\s@,()*]+@[^\s@,()*]+$/.test(who)) params.sent_by_email = `eq.${who}`;
+  const rows = await supabaseGet(env, "carissa_email_audit", params);
+  return jsonResponse({ rows: Array.isArray(rows) ? rows : [] }, 200, corsOrigin);
+}
 async function handleSentEmailsList(request, env, corsOrigin) {
   const auth = await requireTeacher(request, env, corsOrigin);
   if (!auth.ok) return auth.res;
@@ -2394,6 +2427,7 @@ async function handleEmailSend(request, env, corsOrigin) {
 
   try {
     const result = await env.EMAIL.send(message);
+    await logEmailAudit(env, request, { email: sessionEmail, name: teacherName, to, cc, replyTo: message.replyTo, subject, text: text || "", attachmentNames: keptFiles.map((f) => f.filename), status: "sent" });
     let saved = false;
     try {
       await saveSentEmail(env, { id: crypto.randomUUID(), email: sessionEmail, name: teacherName, to, cc, subject, text: text || "", files: keptFiles });
@@ -2403,6 +2437,7 @@ async function handleEmailSend(request, env, corsOrigin) {
     }
     return jsonResponse({ success: true, saved, messageId: result?.messageId || null, to, from: fromAddress }, 200, corsOrigin);
   } catch (error) {
+    await logEmailAudit(env, request, { email: sessionEmail, name: teacherName, to, cc, replyTo: message.replyTo, subject, text: text || "", attachmentNames: keptFiles.map((f) => f.filename), status: "failed", error: error?.message || "Email sending failed." });
     return jsonResponse(
       { success: false, error: error?.message || "Email sending failed.", code: error?.code || null },
       emailErrorStatus(error?.code),
@@ -4102,6 +4137,9 @@ export default {
       } catch (error) {
         return jsonResponse({ error: error?.message || "Email send failed" }, 500, corsOrigin);
       }
+    }
+    if (url.pathname === "/api/email/log" && request.method === "GET") {
+      return handleEmailLog(request, env, corsOrigin);
     }
     if (url.pathname === "/api/email/sent") {
       if (request.method !== "GET") return jsonResponse({ error: "Method not allowed" }, 405, corsOrigin);
