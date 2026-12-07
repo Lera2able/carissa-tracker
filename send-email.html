@@ -79,7 +79,7 @@
 
     <label for="replyTo">Send replies to <span class="hint">(optional)</span></label>
     <input type="email" id="replyTo" autocomplete="off" placeholder="your.own.email@gmail.com"/>
-    <p class="hint" style="margin:6px 0 0">This is where the answers to your email will go, usually your own email address. If you leave it empty, replies go to the school address (admin@carissaprimary.co.za).</p>
+    <p class="hint" style="margin:6px 0 0">This is where the answers to your email will go, usually your own email address. If you leave it empty, replies go to the school address (info@carissaprimary.co.za).</p>
 
     <label>Attachments <span class="hint">(about 3.5 MB in total, for example Word, PDF or pictures)</span></label>
     <input type="file" id="file" multiple style="display:none"/>
@@ -233,7 +233,7 @@
       sessionEmail = String(s.email || "").trim().toLowerCase();
       var saved = loadChoices();
       $("replyTo").value = saved.replyTo != null ? saved.replyTo : sessionEmail;
-      $("sig").value = saved.sig != null ? saved.sig : ["Kind regards,", fullName, "Carissa Primary School", "Tel: 013 656 1286", "admin@carissaprimary.co.za"].filter(Boolean).join("\n");
+      $("sig").value = saved.sig != null ? saved.sig : ["Kind regards,", fullName, "Carissa Primary School", "Tel: 013 656 1286", "info@carissaprimary.co.za"].filter(Boolean).join("\n");
       if (saved.useSig === false) $("useSig").checked = false;
       $("who").textContent = "Sending as " + fullName + " · from the school address";
     }).catch(function(){});

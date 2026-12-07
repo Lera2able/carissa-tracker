@@ -2319,9 +2319,9 @@ async function handleEmailSend(request, env, corsOrigin) {
     body.from = "admin@" + EMAIL_SENDER_DOMAIN;
     body.fromName = teacherName ? `${teacherName} (Carissa Primary)` : "Carissa Primary";
     // Replies go where the teacher chose (optional). An empty choice means replies
-    // go to the school address; a page that sends no choice keeps the old default.
+    // go to the school's info address; a page that sends no choice keeps the old default.
     body.replyTo = Object.prototype.hasOwnProperty.call(body, "replyTo")
-      ? String(body.replyTo || "").trim()
+      ? String(body.replyTo || "").trim() || "info@" + EMAIL_SENDER_DOMAIN
       : sessionEmail;
   }
   const fromAddress = emailAddressOf(body.from) || DEFAULT_EMAIL_FROM;
