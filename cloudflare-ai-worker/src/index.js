@@ -3346,10 +3346,13 @@ async function handlePaymentsReportPdf(request, env, corsOrigin) {
   return pdfResponse(pdfBytes, "elearning_donations_report.pdf", corsOrigin);
 }
 
+// Reading results are kept per year; only the current working year is read or changed here.
+const READING_WORK_YEAR = Math.max(new Date().getFullYear(), 2027);
 async function fetchReadingRecords(env, className, term) {
   const rows = await supabaseGet(env, "carissa_reading_assessments", {
     class_name: `eq.${className}`,
     term: `eq.${term}`,
+    year: `eq.${READING_WORK_YEAR}`,
     select:
       "id,class_name,surname,firstname,term,words_correct,reading_age,date_assessed,created_at",
     order: "surname.asc,firstname.asc",
