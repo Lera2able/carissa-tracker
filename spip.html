@@ -219,7 +219,7 @@
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
       <div>
         <b>SPIP library</b>
-        <p class="sub" style="margin:4px 0 0;">All your saved and uploaded SPIPs, grouped by grade. Click any one to open and edit it.</p>
+        <p class="sub" style="margin:4px 0 0;">All your saved and uploaded SPIPs, filed in a folder for each term and year (for example Term 4 2026). Click any one to open and edit it. To file an older SPIP correctly, open it and set its SPIP Term and SPIP Year.</p>
       </div>
       <span class="hint" id="libraryCount"></span>
     </div>
@@ -248,6 +248,9 @@
           <option value="Term 1">Term 1</option><option value="Term 2">Term 2</option>
           <option value="Term 3">Term 3</option><option value="Term 4" selected>Term 4</option>
         </select>
+      </div>
+      <div><label class="lbl" for="ip_year">SPIP Year</label>
+        <select class="inp" id="ip_year" data-field="ip_year"></select>
       </div>
       <div><label class="lbl">Classes <span class="hint">(whole grade)</span></label><div class="inp" id="classList" style="padding:12px;border:2px solid var(--input-line);border-radius:8px;background:#f8fafc;color:var(--ink-soft);font-size:15px;min-height:48px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">—</div></div>
       <div><label class="lbl" for="subject">Subject</label><input class="inp" id="subject" data-field="subject" placeholder="Example: Mathematics"/></div>
@@ -532,11 +535,48 @@
   function normalizeSpipTerm(value){
     return spipTermFromText(value) || DEFAULT_SPIP_TERM;
   }
+  // The SPIP year decides which folder ("Term 4 2026") a saved SPIP is filed in.
+  function currentSpipYear(){ return String(new Date().getFullYear()); }
+  function spipYearFromText(value){
+    var m = String(value == null ? "" : value).match(/^\s*(20\d\d)\s*$/);
+    return m ? m[1] : "";
+  }
+  function fillYearOptions(){
+    var yearField = byField("ip_year");
+    if (!yearField || yearField.options.length) return;
+    var now = new Date().getFullYear();
+    for (var y = now + 1; y >= now - 5; y--){
+      var o = document.createElement("option");
+      o.value = String(y); o.textContent = String(y);
+      yearField.appendChild(o);
+    }
+    yearField.value = currentSpipYear();
+  }
+  function ensureSpipYear(){
+    fillYearOptions();
+    var yearField = byField("ip_year");
+    var year = spipYearFromText(yearField && yearField.value) || currentSpipYear();
+    if (yearField){
+      var has = Array.prototype.some.call(yearField.options, function(o){ return o.value === year; });
+      if (!has){ var o = document.createElement("option"); o.value = year; o.textContent = year; yearField.appendChild(o); }
+      yearField.value = year;
+    }
+    return year;
+  }
   function ensureSpipTerm(){
     var termField = byField("ip_term");
     var term = normalizeSpipTerm(termField && termField.value);
     if (termField) termField.value = term;
+    ensureSpipYear();
     return term;
+  }
+  // Folder a saved record belongs in, for example "Term 4 2026".
+  function spipFolderOf(rec){
+    var f = (rec && (rec.fields || rec.data)) || {};
+    var term = spipTermFromText(f.ip_term) || DEFAULT_SPIP_TERM;
+    var year = spipYearFromText(f.ip_year) ||
+      (String((rec && (rec.created_at || rec.updated_at)) || "").slice(0, 4).match(/^20\d\d$/) ? String(rec.created_at || rec.updated_at).slice(0, 4) : currentSpipYear());
+    return { term: term, year: year, label: term + " " + year };
   }
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
@@ -716,6 +756,7 @@
     var values = {};
     inputs().forEach(function(el){ values[el.getAttribute("data-field")] = el.value; });
     values.ip_term = ensureSpipTerm();
+    values.ip_year = ensureSpipYear();
     return {
       id: currentRecordId,
       className: currentPrimaryClass(),
@@ -824,6 +865,17 @@
     updateClassListDisplay();
     populateLearnerPickers();
     if (data){
+      if (!spipYearFromText(data.ip_year) && saved.createdAt){
+        var createdYear = String(saved.createdAt).slice(0, 4);
+        if (spipYearFromText(createdYear)){
+          var yf = byField("ip_year"); ensureSpipYear();
+          if (yf){
+            var known = Array.prototype.some.call(yf.options, function(o){ return o.value === createdYear; });
+            if (!known){ var oo = document.createElement("option"); oo.value = createdYear; oo.textContent = createdYear; yf.appendChild(oo); }
+            yf.value = createdYear;
+          }
+        }
+      }
       var fallbackClass = saved.className || currentPrimaryClass();
       inputs().forEach(function(el){
         var k = el.getAttribute("data-field");
@@ -834,6 +886,12 @@
           var fileTerm = spipTermFromText(v);
           if (!fileTerm) return;
           v = fileTerm;
+        }
+        if (k === "ip_year"){
+          var fileYear = spipYearFromText(v);
+          if (!fileYear) return;
+          v = fileYear;
+          ensureSpipYear();
         }
         // migrate legacy plain-number learner picks to whole-grade composite keys
         if (/^learner\d+_pick$/.test(k) && v && String(v).indexOf("::") === -1){
@@ -932,7 +990,7 @@
     var opts = '<option value="">— New SPIP (unsaved) —</option>';
     if (records.length){
       opts += records.map(function(r){
-        var label = (r.subject || (r.attachment && r.attachment.name) || "Untitled") + " · " + (r.className || "—") + " · " + formatDate(r.updated_at) +
+        var label = spipFolderOf(r).label + " · " + (r.subject || (r.attachment && r.attachment.name) || "Untitled") + " · " + (r.className || "—") + " · " + formatDate(r.updated_at) +
           (r.attachment ? " · file attached" : "");
         return '<option value="' + esc(r.id) + '">' + esc(label) + '</option>';
       }).join("");
@@ -946,7 +1004,8 @@
     var n = parseFloat(String(label).replace(/[^0-9.]/g, ""));
     return isNaN(n) ? 999 : n;
   }
-  // A folder-style view of every saved/uploaded SPIP, grouped by grade.
+  // A folder-style view of every saved/uploaded SPIP: one folder per term and
+  // year (for example "Term 4 2026"), newest first, then by grade inside it.
   function renderLibrary(){
     if (!libraryList) return;
     if (libraryCount){
@@ -957,30 +1016,36 @@
       libraryList.innerHTML = '<p class="hint" style="margin:0;">No SPIPs yet. Start a new one, or upload a previous SPIP above.</p>';
       return;
     }
-    var groups = {};
+    var folders = {};
     records.forEach(function(r){
-      var g = gradeFromClass(r.className) || "";
-      var key = g ? ("Grade " + g) : "No grade yet";
-      (groups[key] = groups[key] || []).push(r);
+      var f = spipFolderOf(r);
+      var entry = folders[f.label] = folders[f.label] || { term: f.term, year: f.year, items: [] };
+      entry.items.push(r);
     });
-    var keys = Object.keys(groups).sort(function(a, b){
-      if (a === "No grade yet") return 1;
-      if (b === "No grade yet") return -1;
-      return gradeSortKey(a) - gradeSortKey(b);
+    var keys = Object.keys(folders).sort(function(a, b){
+      var fa = folders[a], fb = folders[b];
+      if (fa.year !== fb.year) return fb.year.localeCompare(fa.year);
+      return fb.term.localeCompare(fa.term);
     });
+    var currentFolder = "";
+    records.forEach(function(r){ if (r.id === currentRecordId) currentFolder = spipFolderOf(r).label; });
     var html = "";
-    keys.forEach(function(key){
-      var list = groups[key].slice().sort(function(a, b){
+    keys.forEach(function(key, idx){
+      var list = folders[key].items.slice().sort(function(a, b){
+        var ga = gradeSortKey(gradeFromClass(a.className) || ""), gb = gradeSortKey(gradeFromClass(b.className) || "");
+        if (ga !== gb) return ga - gb;
         return (b.updated_at || "").localeCompare(a.updated_at || "");
       });
-      html += '<div style="margin-bottom:14px;">';
-      html += '<div style="font-weight:700;font-size:14px;margin-bottom:6px;">' + esc(key) +
-        ' <span class="hint">(' + list.length + ')</span></div>';
-      html += '<div style="display:flex;flex-direction:column;gap:6px;">';
+      var open = (currentFolder ? key === currentFolder : idx === 0);
+      html += '<details style="margin-bottom:10px;border:1px solid #dbe3ee;border-radius:10px;padding:8px 12px;background:#fff;"' + (open ? " open" : "") + '>';
+      html += '<summary style="cursor:pointer;font-weight:700;font-size:14px;">&#128193; ' + esc(key) + ' SPIP ' +
+        '<span class="hint">(' + list.length + ')</span></summary>';
+      html += '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">';
       list.forEach(function(r){
         var active = (r.id === currentRecordId);
-        var label = (r.subject || (r.attachment && r.attachment.name) || "Untitled") + " · " + (r.className || "No class");
-        var meta = formatDate(r.updated_at) + (r.attachment ? " · file attached" : "");
+        var g = gradeFromClass(r.className);
+        var label = (r.subject || (r.attachment && r.attachment.name) || "Untitled") + " · " + (r.className || (g ? "Grade " + g : "No class"));
+        var meta = "Saved " + formatDate(r.updated_at) + (r.attachment ? " · file attached" : "");
         var editHref = "?record=" + encodeURIComponent(String(r.id || "")) + "#recordCard";
         html += '<a class="btn ghost" href="' + esc(editHref) + '"' +
           ' style="display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;width:100%;text-decoration:none;' +
@@ -990,7 +1055,7 @@
           '<span class="hint" style="font-weight:600;color:#1d4ed8;">' + (active ? "Editing now" : "Open &amp; edit") + '</span>' +
           '</a>';
       });
-      html += '</div></div>';
+      html += '</div></details>';
     });
     libraryList.innerHTML = html;
   }
@@ -1006,7 +1071,7 @@
     if (rec){
       currentRecordId = rec.id;
       currentAttachment = rec.attachment || null;
-      applyDraft({ className: rec.className, fields: rec.fields, manualAvg: {}, savedAt: rec.updated_at });
+      applyDraft({ className: rec.className, fields: rec.fields, manualAvg: {}, savedAt: rec.updated_at, createdAt: rec.created_at });
       if (rec.subject){
         var subj = byField("subject");
         if (subj && !subj.value) subj.value = rec.subject;
@@ -3246,6 +3311,14 @@
     catch(e){ try{ console.warn("Clean SPIP PDF failed, using template fallback:", e); }catch(_){} return fillPdfBytes(); }
   }
 
+  // True when nothing beyond the plan details has been filled in.
+  function formLooksEmpty(){
+    var skip = { grade: 1, ip_term: 1, ip_year: 1, educator: 1, principal: 1, dh: 1, subject: 1 };
+    var data = collectDraft().data || {};
+    return !Object.keys(data).some(function(k){
+      return !skip[k] && !/_pick$/.test(k) && String(data[k] == null ? "" : data[k]).trim() !== "";
+    });
+  }
   downloadWordBtn.addEventListener("click", function(){
     setStatus("", "");
     downloadWordBtn.disabled = true;
@@ -3256,7 +3329,11 @@
         (safePart(values.grade) ? "-grade-" + safePart(values.grade) : "") +
         "-" + new Date().toISOString().slice(0,10) + ".docx";
       downloadBlob(blob, name);
-      setStatus("Filled SPIP downloaded as a Word document.", "ok");
+      if (formLooksEmpty() && currentAttachment){
+        setStatus("The Word document was created, but this SPIP's answers could not be read from the file you uploaded (" + (currentAttachment.name || "attached file") + "), so the template is mostly blank. Your original file is still attached above, and you can type the answers in or upload a copy that was downloaded from this tool.", "err");
+      } else {
+        setStatus("Filled SPIP downloaded as a Word document.", "ok");
+      }
     }).catch(function(err){
       setStatus((err && err.message) || "Could not create the SPIP Word document.", "err");
     }).finally(function(){
@@ -3335,6 +3412,7 @@
     queueSave();
   });
 
+  ensureSpipYear();
   initSession();
 })();
 </script>

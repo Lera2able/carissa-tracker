@@ -100,10 +100,15 @@
   };
 
   function toDoc(kind, r){
-    var title, meta;
+    var title, meta, folder = "", folderKey = "";
     if (kind === "spip"){
+      var f = r.fields || r.data || {};
+      var termM = String(f.ip_term || "").match(/term\s*([1-4])/i) || String(f.ip_term || "").match(/^([1-4])$/);
+      var term = termM ? "Term " + termM[1] : "Term 4";
+      var yr = /^20\d\d$/.test(String(f.ip_year || "").trim()) ? String(f.ip_year).trim() : (String(r.created_at || r.updated_at || "").slice(0, 4).match(/^20\d\d$/) ? String(r.created_at || r.updated_at).slice(0, 4) : String(new Date().getFullYear()));
+      folder = term + " " + yr; folderKey = yr + term;
       title = (r.subject || (r.attachment && r.attachment.name) || "Untitled SPIP") + (r.className ? " · " + r.className : "");
-      meta = (r.attachment ? "File attached · " : "") + "Updated " + fmt(r.updated_at);
+      meta = folder + " · " + (r.attachment ? "File attached · " : "") + "Saved " + fmt(r.updated_at);
     } else if (kind === "mod"){
       title = (r.subject || "No subject") + (r.grade ? " · Grade " + r.grade : "");
       meta = (r.educator ? r.educator + " · " : "") + "Updated " + fmt(r.updated_at);
@@ -111,7 +116,7 @@
       title = r.title || ((r.topic || "Untitled lesson plan") + (r.grade ? " · Grade " + r.grade : ""));
       meta = (r.topic && r.title ? r.topic + " · " : "") + "Updated " + fmt(r.updated_at);
     }
-    return { kind: kind, id: r.id, title: title, meta: meta, when: r.updated_at || "", hay: (title + " " + meta + " " + (r.educator || "") + " " + (r.topic || "")).toLowerCase() };
+    return { kind: kind, id: r.id, title: title, meta: meta, folder: folder, folderKey: folderKey, when: r.updated_at || "", hay: (title + " " + meta + " " + (r.educator || "") + " " + (r.topic || "")).toLowerCase() };
   }
 
   function render(){
@@ -126,7 +131,10 @@
       var items = shown.filter(function(d){ return d.kind === k; }).sort(function(a, b){ return String(b.when).localeCompare(String(a.when)); });
       if (!items.length) return;
       html += '<h2 class="grp">' + esc(KINDS[k].heading) + " (" + items.length + ")</h2>";
+      if (k === "spip") items.sort(function(a, b){ return String(b.folderKey).localeCompare(String(a.folderKey)) || String(b.when).localeCompare(String(a.when)); });
+      var lastFolder = null;
       items.forEach(function(d){
+        if (k === "spip" && d.folder !== lastFolder){ lastFolder = d.folder; html += '<div style="font-weight:700;margin:14px 0 6px;color:#3730a3;">&#128193; ' + esc(d.folder) + ' SPIP</div>'; }
         html += '<div class="doc"><div class="info"><div class="t"><span class="badge ' + KINDS[k].cls + '">' + esc(KINDS[k].label) + "</span>" + esc(d.title) + '</div><div class="m">' + esc(d.meta) + '</div></div>' +
           '<div class="acts"><a class="btn" href="' + KINDS[k].url(d) + '">Open &amp; edit</a>' +
           '<button class="btn danger" type="button" data-del="' + esc(d.kind) + '" data-id="' + esc(d.id) + '">Delete</button></div></div>';
