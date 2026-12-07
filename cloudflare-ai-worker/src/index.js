@@ -2313,12 +2313,16 @@ async function handleEmailSend(request, env, corsOrigin) {
   }
 
   // Non-admin teachers always send from the school's admin address, under their own name,
-  // and replies go to their own email. Admins may still choose the sender details.
+  // and replies go to the address they choose (their own by default). Admins may still choose the sender details.
   const teacherName = [auth.session.first_name, auth.session.surname].filter(Boolean).join(" ").trim();
   if (!isAdmin) {
     body.from = "admin@" + EMAIL_SENDER_DOMAIN;
     body.fromName = teacherName ? `${teacherName} (Carissa Primary)` : "Carissa Primary";
-    body.replyTo = sessionEmail;
+    // Replies go where the teacher chose (optional). An empty choice means replies
+    // go to the school address; a page that sends no choice keeps the old default.
+    body.replyTo = Object.prototype.hasOwnProperty.call(body, "replyTo")
+      ? String(body.replyTo || "").trim()
+      : sessionEmail;
   }
   const fromAddress = emailAddressOf(body.from) || DEFAULT_EMAIL_FROM;
   if (!isValidEmailAddress(fromAddress) || !fromAddress.endsWith(`@${EMAIL_SENDER_DOMAIN}`)) {
