@@ -7325,6 +7325,74 @@ ${trimmedReviewNote}` : noteHeader;
                   h("td", { style: { padding: "9px 8px", whiteSpace: "nowrap" } }, r.date_assessed || r.created_at ? new Date(r.date_assessed || r.created_at).toLocaleDateString("en-ZA") : "—"));
               }))))));
   }
+  // Teacher view: this year's entry plus a read only archive of last year's results for the learners now in the class.
+  function TeacherReadingArchive({ cls }) {
+    const [rows, setRows] = useState(null);
+    const [err, setErr] = useState("");
+    const [oldRoster, setOldRoster] = useState({});
+    const [archYear, setArchYear] = useState("");
+    const [termF, setTermF] = useState("Term 4");
+    const h = React.createElement;
+    useEffect(() => {
+      let alive = true;
+      db.get("carissa_reading_assessments", `year=lt.${READING_YEAR}&order=created_at.desc&limit=20000`)
+        .then((r) => { if (alive) setRows(Array.isArray(r) ? r : []); })
+        .catch((e) => { if (alive) setErr(e.message || "Could not load the archive."); });
+      fetch("./data-archive/class-data-2026.json", { cache: "no-cache" })
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((j) => { if (alive) setOldRoster(j || {}); })
+        .catch(() => {});
+      return () => { alive = false; };
+    }, []);
+    const nrm = (x) => String(x || "").toLowerCase().replace(/[^a-z]/g, "");
+    const keyOf = (sn, fn) => nrm(sn) + "|" + nrm(fn);
+    const keyLoose = (sn, fn) => nrm(sn) + "|" + nrm(String(fn || "").trim().split(/\s+/)[0]);
+    const mine = useMemo(() => {
+      const list = CLASS_DATA[cls] || [];
+      const strict = new Set(list.map((l) => keyOf(l.surname, l.firstname)));
+      const loose = new Set(list.map((l) => keyLoose(l.surname, l.firstname)));
+      return (rows || []).filter((r) => strict.has(keyOf(r.surname, r.firstname)) || loose.has(keyLoose(r.surname, r.firstname)));
+    }, [rows, cls]);
+    const years = useMemo(() => Array.from(new Set(mine.map(readingRowYear))).sort((a, b) => b - a), [mine]);
+    const year = archYear || String(years[0] || "");
+    const yearRows = useMemo(() => mine.filter((r) => String(readingRowYear(r)) === String(year)), [mine, year]);
+    const termRows = useMemo(() => latestReadingRecordsForTerm(yearRows, termF), [yearRows, termF]);
+    const termCounts = useMemo(() => READING_TERMS.map((t) => ({ t, n: latestReadingRecordsForTerm(yearRows, t).length })), [yearRows]);
+    const shown = [...termRows].sort((a, b) => String(a.class_name).localeCompare(String(b.class_name), void 0, { numeric: true }) || String(a.surname).localeCompare(String(b.surname)));
+    if (err) return h("div", { style: card }, h("p", { style: { color: "#b91c1c" } }, err));
+    if (rows === null) return h("div", { style: card }, "Loading last year's results…");
+    if (!years.length) return h("div", { style: card }, "No earlier reading results were found for the learners in ", cls, ".");
+    const pill = (active) => ({ padding: "9px 14px", borderRadius: "999px", border: active ? "none" : "1px solid #dbe2f0", background: active ? "linear-gradient(135deg,#667eea,#764ba2)" : "#f8fafc", color: active ? "white" : "#475569", fontWeight: 700, cursor: "pointer" });
+    return h("div", null,
+      h("div", { style: { ...card, marginBottom: "14px" } },
+        h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } },
+          h("strong", { style: { marginRight: "6px" } }, "\u{1F4C1} Archive year:"),
+          years.map((y) => h("button", { key: y, onClick: () => setArchYear(String(y)), style: pill(String(y) === String(year)) }, String(y)))),
+        h("p", { style: { color: "#64748b", fontSize: "13px", margin: "10px 0 0" } }, `${year} results for the learners who are now in ${cls}, shown with their ${year} class. This folder is read only.`),
+        h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "12px" } },
+          termCounts.map(({ t, n }) => h("button", { key: t, onClick: () => setTermF(t), style: pill(t === termF) }, `${t} (${n})`)))),
+      h("div", { style: card },
+        !shown.length
+          ? h("p", { style: { color: "#999", textAlign: "center", padding: "20px" } }, `No ${year} ${termF} results for these learners.`)
+          : h("div", { style: { overflowX: "auto" } }, h("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: "14px" } },
+              h("thead", null, h("tr", { style: { textAlign: "left", background: "#f1f5f9" } }, ["Class then", "Learner", "Words/min", "Reading age", "Date"].map((c) => h("th", { key: c, style: { padding: "9px 8px" } }, c)))),
+              h("tbody", null, shown.map((r, i) => h("tr", { key: r.id || i, style: { borderTop: "1px solid #e5e7eb" } },
+                h("td", { style: { padding: "9px 8px", whiteSpace: "nowrap" } }, r.class_name),
+                h("td", { style: { padding: "9px 8px", fontWeight: 600 } }, `${r.surname} ${r.firstname}`),
+                h("td", { style: { padding: "9px 8px" } }, r.words_correct == null ? "\u2014" : r.words_correct),
+                h("td", { style: { padding: "9px 8px" } }, readingAgeLabelForRecord(r) || "\u2014"),
+                h("td", { style: { padding: "9px 8px", whiteSpace: "nowrap" } }, r.date_assessed || r.created_at ? new Date(r.date_assessed || r.created_at).toLocaleDateString("en-ZA") : "\u2014"))))))));
+  }
+  function TeacherReadingFolders(props) {
+    const [folder, setFolder] = useState("current");
+    const h = React.createElement;
+    const tile = (id, title, sub) => h("button", { key: id, onClick: () => setFolder(id), style: { flex: "1 1 240px", textAlign: "left", cursor: "pointer", padding: "14px 16px", borderRadius: "12px", border: folder === id ? "2px solid #667eea" : "1px solid #dbe2f0", background: folder === id ? "#eef2ff" : "#fff" } }, h("div", { style: { fontWeight: 800, fontSize: "16px", color: "#1e293b" } }, "\u{1F4C1} " + title), h("div", { style: { fontSize: "12px", color: "#64748b", marginTop: "2px" } }, sub));
+    return h("div", null,
+      h("div", { style: { display: "flex", gap: "12px", flexWrap: "wrap", marginBottom: "14px" } },
+        tile("current", `${READING_YEAR} Reading`, `Term 1 to Term 4 ${READING_YEAR}, enter and view marks`),
+        tile("archive", "Archive (earlier years)", "Last year's results for your learners, read only")),
+      folder === "current" ? h(ReadingAssessmentTab, props) : h(TeacherReadingArchive, { cls: props.initialClass }));
+  }
   // Year folders for the admin Reading Results area: the current year, and the archive.
   function ReadingFolders({ reading }) {
     const [folder, setFolder] = useState("current");
@@ -10345,7 +10413,7 @@ ${sectionsHtml}
         placeholder: "Type your request (worksheets, resources, support)...",
         style: { ...inp, flex: 1, minWidth: "240px", resize: "vertical", fontSize: "13px" }
       }
-    ), /* @__PURE__ */ React.createElement("button", { onClick: sendTeacherChat, disabled: chatBusy || !chatText.trim(), style: { ...sbtn, background: "#10b981", opacity: chatBusy || !chatText.trim() ? 0.6 : 1 } }, chatBusy ? "Sending..." : "Send"))), /* @__PURE__ */ React.createElement("div", { style: { border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px", background: "#ffffff" } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 900, color: "#333", marginBottom: "8px" } }, "\u{1F916} AI support (optional)"), /* @__PURE__ */ React.createElement("p", { style: { color: "#666", fontSize: "13px", marginBottom: "10px" } }, "We can add an AI helper inside the dashboard, similar to Khanmigo/Gemini for Educators. For security, it needs a server-side key (we should not put API keys in the browser)."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("a", { href: "https://www.khanmigo.ai/teachers", target: "_blank", rel: "noreferrer", style: { ...sbtn, background: "#667eea", textDecoration: "none", fontSize: "13px" } }, "Open Khanmigo"), /* @__PURE__ */ React.createElement("a", { href: "https://edu.google.com/gemini/", target: "_blank", rel: "noreferrer", style: { ...sbtn, background: "#7c3aed", textDecoration: "none", fontSize: "13px" } }, "Open Gemini for Education"))))), tab === "reading" && teacherAuth && /* @__PURE__ */ React.createElement(ReadingAssessmentTab, { key: selClass, reading, setReading, initialClass: selClass, lockClass: true, initialTerm: PREFILLED_READING_TERM }), tab === "discipline" && teacherAuth && /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("button", { onClick: sendTeacherChat, disabled: chatBusy || !chatText.trim(), style: { ...sbtn, background: "#10b981", opacity: chatBusy || !chatText.trim() ? 0.6 : 1 } }, chatBusy ? "Sending..." : "Send"))), /* @__PURE__ */ React.createElement("div", { style: { border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px", background: "#ffffff" } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 900, color: "#333", marginBottom: "8px" } }, "\u{1F916} AI support (optional)"), /* @__PURE__ */ React.createElement("p", { style: { color: "#666", fontSize: "13px", marginBottom: "10px" } }, "We can add an AI helper inside the dashboard, similar to Khanmigo/Gemini for Educators. For security, it needs a server-side key (we should not put API keys in the browser)."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("a", { href: "https://www.khanmigo.ai/teachers", target: "_blank", rel: "noreferrer", style: { ...sbtn, background: "#667eea", textDecoration: "none", fontSize: "13px" } }, "Open Khanmigo"), /* @__PURE__ */ React.createElement("a", { href: "https://edu.google.com/gemini/", target: "_blank", rel: "noreferrer", style: { ...sbtn, background: "#7c3aed", textDecoration: "none", fontSize: "13px" } }, "Open Gemini for Education"))))), tab === "reading" && teacherAuth && /* @__PURE__ */ React.createElement(TeacherReadingFolders, { key: selClass, reading, setReading, initialClass: selClass, lockClass: true, initialTerm: PREFILLED_READING_TERM }), tab === "discipline" && teacherAuth && /* @__PURE__ */ React.createElement(
       TeacherDisciplineTab,
       {
         teacherAuth,
