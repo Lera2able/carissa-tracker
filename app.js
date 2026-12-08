@@ -3,11 +3,38 @@
   const SB = "https://vousucfboetqtppjywlg.supabase.co";
   const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZvdXN1Y2Zib2V0cXRwcGp5d2xnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzNjE1NTIsImV4cCI6MjA5MzkzNzU1Mn0.bdwEPpWrazC1KDVG58MnbBy6Lr4YhO8gUyEuK1VykU4";
   const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
+  // Year-end 2026: work saved before this moment is archived (kept in the database, read only on screen).
+  const ARCHIVE_CUTOFF = "2026-12-08T14:15:00Z";
+  const YEARLY_TABLES = ["carissa_resource_assignments", "carissa_learner_activity_results", "carissa_elearning_assessments"];
+  const isCurrentRow = (r) => !r || !r.created_at || Date.parse(r.created_at) >= Date.parse(ARCHIVE_CUTOFF);
+  const getRows = async (t, q = "") => {
+    const r = await fetch(`${SB}/rest/v1/${t}${q ? "?" + q : ""}`, { headers: H });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  };
+  // The server returns at most 1000 rows per request, so read page by page.
+  const getAllRows = async (t, q = "") => {
+    const parts = q.split("&").filter(Boolean);
+    const limitPart = parts.find((x) => x.startsWith("limit="));
+    const max = limitPart ? Number(limitPart.slice(6)) : Infinity;
+    const rest = parts.filter((x) => !x.startsWith("limit=") && !x.startsWith("order="));
+    const order = parts.find((x) => x.startsWith("order="));
+    rest.push(order ? `${order},id.desc` : "order=id.desc");
+    const all = [];
+    while (all.length < max) {
+      const size = Math.min(1000, max - all.length);
+      const page = await getRows(t, [...rest, `limit=${size}`, `offset=${all.length}`].join("&"));
+      all.push(...page);
+      if (page.length < size) break;
+    }
+    return all;
+  };
+  const getArchiveRows = (t) => getAllRows(t, `created_at=lt.${ARCHIVE_CUTOFF}&order=created_at.desc`);
   const db = {
     get: async (t, q = "") => {
-      const r = await fetch(`${SB}/rest/v1/${t}${q ? "?" + q : ""}`, { headers: H });
-      if (!r.ok) throw new Error(await r.text());
-      return r.json();
+      if (YEARLY_TABLES.includes(t)) return getAllRows(t, [q, `created_at=gte.${ARCHIVE_CUTOFF}`].filter(Boolean).join("&"));
+      if (t === "carissa_reading_assessments") return getAllRows(t, q);
+      return getRows(t, q);
     },
     post: async (t, b, pref = "return=representation") => {
       const r = await fetch(`${SB}/rest/v1/${t}`, { method: "POST", headers: { ...H, Prefer: pref }, body: JSON.stringify(b) });
@@ -43,7 +70,7 @@
   };
   const yieldToUi = () => new Promise((resolve) => setTimeout(resolve, 0));
   const API_BASE = "/api";
-  const apiRequest = async (path, opts = {}) => {
+  const apiRequestRaw = async (path, opts = {}) => {
     const method = (opts.method || "GET").toUpperCase();
     const body = opts.body === void 0 ? null : opts.body;
     const headers = {
@@ -66,6 +93,13 @@
     if (!res.ok) {
       const msg = data && data.error ? data.error : typeof data === "string" ? data : "Request failed";
       throw new Error(msg);
+    }
+    return data;
+  };
+  const apiRequest = async (path, opts = {}) => {
+    const data = await apiRequestRaw(path, opts);
+    if (/^\/learner-results\/(teacher|me)/.test(path) && data && Array.isArray(data.results)) {
+      return { ...data, results: data.results.filter(isCurrentRow) };
     }
     return data;
   };
@@ -1101,6 +1135,49 @@
       }
       onSave(s.trim(), f.trim());
     } }, "\u{1F4BE} Save Changes"), /* @__PURE__ */ React.createElement("button", { style: { ...btn, background: "#6c757d" }, onClick: onClose }, "Cancel"))));
+  }
+  // Admin Overview folders: current work, and the read only 2026 archive.
+  function OverviewFolders(props) {
+    const [folder, setFolder] = useState("current");
+    const h = React.createElement;
+    const tile = (id, title, sub) => h("button", { key: id, onClick: () => setFolder(id), style: { flex: "1 1 240px", textAlign: "left", cursor: "pointer", padding: "14px 16px", borderRadius: "12px", border: folder === id ? "2px solid #667eea" : "2px solid #e5e7eb", background: "white" } },
+      h("strong", null, "\u{1F4C1} " + title), h("div", { style: { fontSize: "12px", color: "#666" } }, sub));
+    return h("div", null,
+      h("div", { style: { display: "flex", gap: "12px", flexWrap: "wrap", marginBottom: "14px" } },
+        tile("current", "2027 Overview", "New work is counted here"),
+        tile("archive", "2026 Archive", "Assignments, activity results and eLearning assessments, read only")),
+      folder === "current" ? h(OverviewTab, props) : h(YearArchive, null));
+  }
+  function YearArchive() {
+    const h = React.createElement;
+    const [data, setData] = useState(null);
+    const [err, setErr] = useState("");
+    useEffect(() => {
+      let alive = true;
+      Promise.all(YEARLY_TABLES.map(getArchiveRows)).then((d) => alive && setData(d)).catch((e) => alive && setErr(e.message || "Could not load the archive."));
+      return () => {
+        alive = false;
+      };
+    }, []);
+    if (err) return h("div", { style: card }, err);
+    if (!data) return h("div", { style: card }, "Loading the archive\u2026");
+    const download = (rows, name) => {
+      const flat = rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v && typeof v === "object" ? JSON.stringify(v).slice(0, 32000) : typeof v === "string" ? v.slice(0, 32000) : v])));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(flat), "2026");
+      XLSX.writeFile(wb, `Carissa_2026_${name}.xlsx`);
+    };
+    const [asn, results, assessments] = data;
+    const count = (status) => asn.filter((a) => a.status === status).length;
+    const items = [
+      ["Assignments", asn, `${count("completed")} completed, ${count("in_progress")} in progress, ${count("assigned")} not started`],
+      ["Activity_Results", results, "Learner marks and answers"],
+      ["eLearning_Assessments", assessments, "Term assessment marks"]
+    ];
+    return h("div", null, items.map(([name, rows, note]) => h("div", { key: name, style: { ...card, marginBottom: "12px" } },
+      h("h3", { style: ctitle }, `${name.replace(/_/g, " ")}: ${rows.length}`),
+      h("p", { style: { color: "#666", fontSize: "13px" } }, note),
+      h("button", { style: btn, disabled: !rows.length, onClick: () => download(rows, name) }, "\u2B07 Download Excel"))));
   }
   function OverviewTab({ interventions, resources, assignments, assessments }) {
     const barrierData = BARRIERS.map((b) => ({
@@ -9051,7 +9128,7 @@ ${sectionsHtml}
     }, [subTab, unseenDiscipline.length, markDisciplineSeen]);
     if (loading) return /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", padding: "80px", color: "#667eea", fontSize: "18px" } }, "Loading dashboard...");
     const activeAdminContent = subTab === "overview"
-      ? React.createElement(OverviewTab, { interventions, resources, assignments, assessments })
+      ? React.createElement(OverviewFolders, { interventions, resources, assignments, assessments })
       : subTab === "interventions"
         ? React.createElement(InterventionsAdminTab, { interventions, setInterventions })
         : subTab === "resources"

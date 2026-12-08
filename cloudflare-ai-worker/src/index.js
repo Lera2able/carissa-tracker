@@ -1327,7 +1327,7 @@ async function handleMockExamAssign(request, env, corsOrigin) {
   // Use the name each learner logs in with, so the exam appears on their own dashboard.
   const logins = await supabaseGet(env, "carissa_learner_payments", { class_name: `eq.${className}`, select: "surname,firstname", limit: "2000" });
   const loginRows = Array.isArray(logins) ? logins : [];
-  const existing = await supabaseGet(env, "carissa_resource_assignments", { class_name: `eq.${className}`, resource_id: `eq.${resource.id}`, select: "surname,firstname", limit: "5000" });
+  const existing = await supabaseGet(env, "carissa_resource_assignments", { created_at: "gte.2026-12-08T14:15:00Z", class_name: `eq.${className}`, resource_id: `eq.${resource.id}`, select: "surname,firstname", limit: "5000" });
   const haveRows = Array.isArray(existing) ? existing : [];
   const teacherName = `${session.first_name || ""} ${session.surname || ""}`.trim() || session.email || "Teacher";
   const toCreate = [];
@@ -2862,8 +2862,9 @@ async function handleTerm3TypingSync(request, env, corsOrigin) {
   const year = new Date().getFullYear();
   const term = "Term 3";
 
-  // 1) Find all assignments for this class.
+  // 1) Find this class's assignments, leaving out archived 2026 work.
   const asnRows = await supabaseGet(env, "carissa_resource_assignments", {
+    created_at: "gte.2026-12-08T14:15:00Z",
     class_name: `eq.${className}`,
     select: "id,resource_id,class_name,surname,firstname",
     limit: "20000",
