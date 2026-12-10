@@ -1,0 +1,3 @@
+# Learner and parent personal data lands here. It must never be committed.
+export/
+scripts/config.env
