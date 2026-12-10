@@ -53,6 +53,6 @@ Open a pull request, check the diff (only the project reference, the anon key, t
 
 ## 2.5 The other repositories
 
-`Lera2able/carissa-rsvp-site.zip` (the principal's birthday RSVP page), `Lera2able/carissa-certificates` and the older `Rapha-Lumina/carissa` exist too. They were not part of this request. Decide separately whether they travel with the school.
+`Lera2able/carissa-certificates` and the older `Rapha-Lumina/carissa` exist too. They were not part of this request. Decide separately whether they travel with the school.
 
 **Done when:** the new owner sees both repos in their account, `Deploy Tracker Site` is green, and the website still loads on its custom domain.

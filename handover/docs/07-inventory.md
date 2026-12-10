@@ -26,7 +26,7 @@ SA-SAMS: `carissa_sasams_batches`, `carissa_sasams_criteria`, `carissa_sasams_ma
 
 Staff assessment: `carissa_staff_assessments`, `carissa_staff_assessment_admin`, `carissa_staff_assessment_codes`.
 
-Not moved: `carissa_backup_guardians_20261207`, `carissa_backup_overrides_20261207` (safety copies), `carissa_rsvp_60th` (optional).
+Not moved: `carissa_backup_guardians_20261207`, `carissa_backup_overrides_20261207` (safety copies) and the RSVP table.
 
 ## 7.3 Supabase, everything else (stays behind)
 

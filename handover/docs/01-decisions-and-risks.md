@@ -25,7 +25,7 @@ The current Supabase project is shared with unrelated work. Do not transfer the 
 | | Farm, Paystack, checkout and newsletter functions; buckets `product-images`, `product-videos` |
 | | Auth users (both are the current owner's own accounts) |
 
-Left out by default and easy to add: `carissa_rsvp_60th` (the principal's birthday RSVP site). Move it by emptying `EXCLUDE_TABLES` in `config.env`. The `carissa_backup_*` tables are one-off safety copies from the December 2026 class rollover and are not moved.
+The principal's birthday RSVP table (`carissa_rsvp_60th`) is not part of this kit.
 
 ## Risks and how the kit handles them
 

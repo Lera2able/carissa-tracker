@@ -1,6 +1,8 @@
-# Carissa Primary: full website and tracker takeover kit
+# Carissa Primary: handover kit
 
-This folder moves everything the school runs on from one owner to another, in a controlled way, with scripts and plain instructions.
+**Start with [docs/08-new-ai-access.md](docs/08-new-ai-access.md) if you are the owner switching to a different AI or developer to administer the sites.** Ownership does not change, so you only need the briefing (`AGENTS.md` in the repo root) and safe, limited access.
+
+The rest of this folder is the optional **ownership move** kit: it moves everything the school runs on from one owner to another, in a controlled way, with scripts and plain instructions.
 
 | System | Today | After takeover |
 |---|---|---|
