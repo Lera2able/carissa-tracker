@@ -9,6 +9,7 @@ const EXCLUDED_DIRS = new Set([
   ".github",
   "cloudflare-ai-worker",
   "supabase",
+  "handover",
   "site-dist",
   "node_modules",
 ]);
